@@ -2,6 +2,7 @@ package com.northfield.softmix.data.export
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -32,6 +33,40 @@ data class SoftMixBackupBundle(
     val quotes: List<WashQuoteEntity> = emptyList(),
 )
 
+private class PdfPaints {
+    val headerBg = Paint().apply { color = Color.rgb(11, 21, 30) }
+    val accent = Paint().apply { color = Color.rgb(2, 132, 199) }
+    val lime = Paint().apply { color = Color.rgb(132, 204, 22) }
+    val title = Paint().apply {
+        color = Color.WHITE
+        textSize = 22f
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        isAntiAlias = true
+    }
+    val subtitle = Paint().apply {
+        color = Color.rgb(203, 231, 249)
+        textSize = 11f
+        isAntiAlias = true
+    }
+    val section = Paint().apply {
+        color = Color.rgb(3, 105, 161)
+        textSize = 14f
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        isAntiAlias = true
+    }
+    val body = Paint().apply {
+        color = Color.rgb(11, 21, 30)
+        textSize = 12f
+        isAntiAlias = true
+    }
+    val mono = Paint().apply {
+        color = Color.rgb(11, 21, 30)
+        textSize = 12f
+        typeface = Typeface.MONOSPACE
+        isAntiAlias = true
+    }
+}
+
 class QuotePdfExporter(
     private val context: Context,
 ) {
@@ -54,142 +89,134 @@ class QuotePdfExporter(
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(612, 792, 1).create()
         val page = document.startPage(pageInfo)
-        val canvas = page.canvas
+        val paints = PdfPaints()
 
-        val headerBgPaint = Paint().apply { color = Color.rgb(11, 21, 30) }
-        val accentPaint = Paint().apply { color = Color.rgb(2, 132, 199) }
-        val limePaint = Paint().apply { color = Color.rgb(132, 204, 22) }
-        val titlePaint = Paint().apply {
-            color = Color.WHITE
-            textSize = 22f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            isAntiAlias = true
-        }
-        val subtitlePaint = Paint().apply {
-            color = Color.rgb(203, 231, 249)
-            textSize = 11f
-            isAntiAlias = true
-        }
-        val sectionPaint = Paint().apply {
-            color = Color.rgb(3, 105, 161)
-            textSize = 14f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            isAntiAlias = true
-        }
-        val bodyPaint = Paint().apply {
-            color = Color.rgb(11, 21, 30)
-            textSize = 12f
-            isAntiAlias = true
-        }
-        val monoPaint = Paint().apply {
-            color = Color.rgb(11, 21, 30)
-            textSize = 12f
-            typeface = Typeface.MONOSPACE
-            isAntiAlias = true
-        }
+        drawHeader(page.canvas, paints, companyName, companyPhone)
+        drawScopeAndTiers(
+            canvas = page.canvas,
+            paints = paints,
+            clientLabel = clientLabel,
+            surfaceLabel = surfaceLabel,
+            pitchLabel = pitchLabel,
+            targetShPercent = targetShPercent,
+            bid = bid,
+        )
 
-        canvas.drawRect(0f, 0f, 612f, 96f, headerBgPaint)
-        canvas.drawRect(0f, 92f, 612f, 96f, limePaint)
+        document.finishPage(page)
+        FileOutputStream(file).use { out -> document.writeTo(out) }
+        document.close()
+        file
+    }
+
+    private fun drawHeader(
+        canvas: Canvas,
+        paints: PdfPaints,
+        companyName: String,
+        companyPhone: String,
+    ) {
+        canvas.drawRect(0f, 0f, 612f, 96f, paints.headerBg)
+        canvas.drawRect(0f, 92f, 612f, 96f, paints.lime)
         val safeCompany = companyName.ifBlank { "SoftMix Exterior Wash" }
-        canvas.drawText(safeCompany, 40f, 44f, titlePaint)
+        canvas.drawText(safeCompany, 40f, 44f, paints.title)
         val dateStr = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         val contactLine = listOfNotNull(
             companyPhone.takeIf { it.isNotBlank() },
             "Estimate Date: $dateStr",
         ).joinToString("  |  ")
-        canvas.drawText(contactLine, 40f, 68f, subtitlePaint)
+        canvas.drawText(contactLine, 40f, 68f, paints.subtitle)
+    }
 
+    private fun drawScopeAndTiers(
+        canvas: Canvas,
+        paints: PdfPaints,
+        clientLabel: String,
+        surfaceLabel: String,
+        pitchLabel: String,
+        targetShPercent: Double,
+        bid: AreaBidResult,
+    ) {
         var y = 132f
-        canvas.drawText("PROPERTY & SURFACE SCOPE", 40f, y, sectionPaint)
+        canvas.drawText("PROPERTY & SURFACE SCOPE", 40f, y, paints.section)
         y += 22f
-        canvas.drawText("Client / Property: ${clientLabel.ifBlank { "Residential Exterior" }}", 40f, y, bodyPaint)
+        val safeClient = clientLabel.ifBlank { "Residential Exterior" }
+        canvas.drawText("Client / Property: $safeClient", 40f, y, paints.body)
         y += 18f
-        canvas.drawText("Surface: $surfaceLabel ($pitchLabel pitch/elevation)", 40f, y, bodyPaint)
+        canvas.drawText("Surface: $surfaceLabel ($pitchLabel pitch/elevation)", 40f, y, paints.body)
         y += 18f
-        val summaryLine = "Effective Area: ${QuoteFormatter.formatNum(bid.effectiveSqFt)} sq ft  |  " +
-            "Mix Target: ${QuoteFormatter.formatNum(targetShPercent)}% SH"
-        canvas.drawText(
-            summaryLine,
-            40f,
-            y,
-            monoPaint,
-        )
+        val areaTxt = QuoteFormatter.formatNum(bid.effectiveSqFt)
+        val shTxt = QuoteFormatter.formatNum(targetShPercent)
+        canvas.drawText("Effective Area: $areaTxt sq ft  |  Mix Target: $shTxt% SH", 40f, y, paints.mono)
 
         y += 36f
-        canvas.drawText("GOOD / BETTER / BEST PACKAGES", 40f, y, sectionPaint)
+        canvas.drawText("GOOD / BETTER / BEST PACKAGES", 40f, y, paints.section)
         y += 20f
         drawTierRow(
             canvas,
-            40f,
             y,
             "GOOD — Standard Soft-Wash & Rinse",
             QuoteFormatter.formatUsd(bid.goodPriceUsd),
-            accentPaint,
-            bodyPaint,
-            monoPaint,
+            paints,
+            false,
         )
         y += 54f
         drawTierRow(
             canvas,
-            40f,
             y,
             "BETTER — Wash + Post-Treat & Glass Rinse",
             QuoteFormatter.formatUsd(bid.betterPriceUsd),
-            accentPaint,
-            bodyPaint,
-            monoPaint,
+            paints,
+            false,
         )
         y += 54f
         drawTierRow(
             canvas,
-            40f,
             y,
             "BEST — Full Restore + Rust/Oil Spot & Seal Prep",
             QuoteFormatter.formatUsd(bid.bestPriceUsd),
-            limePaint,
-            bodyPaint,
-            monoPaint,
+            paints,
+            true,
         )
 
         y += 72f
-        canvas.drawText("TERMS & LANDSCAPE PROTECTION", 40f, y, sectionPaint)
+        canvas.drawText("TERMS & LANDSCAPE PROTECTION", 40f, y, paints.section)
         y += 20f
+        canvas.drawText("1. Surrounding plants are pre-watered and post-rinsed for safety.", 40f, y, paints.body)
+        y += 18f
         canvas.drawText(
-            "1. Surrounding plants are pre-watered and post-rinsed for organic safety.",
+            "2. Estimate valid for 30 days. Water spigot access required on site.",
             40f,
             y,
-            bodyPaint,
+            paints.body,
         )
-        y += 18f
-        canvas.drawText("2. Estimate valid for 30 days. Water spigot access required on site.", 40f, y, bodyPaint)
-
-        document.finishPage(page)
-        FileOutputStream(file).use { out ->
-            document.writeTo(out)
-        }
-        document.close()
-        file
     }
 
     private fun drawTierRow(
-        canvas: android.graphics.Canvas,
-        x: Float,
+        canvas: Canvas,
         y: Float,
         label: String,
         price: String,
-        barPaint: Paint,
-        bodyPaint: Paint,
-        monoPaint: Paint,
+        paints: PdfPaints,
+        highlight: Boolean,
     ) {
-        canvas.drawRect(x, y, x + 6f, y + 36f, barPaint)
-        canvas.drawText(label, x + 16f, y + 16f, bodyPaint)
-        canvas.drawText(price, x + 16f, y + 34f, monoPaint)
+        val bar = if (highlight) paints.lime else paints.accent
+        canvas.drawRect(40f, y, 46f, y + 36f, bar)
+        canvas.drawText(label, 56f, y + 16f, paints.body)
+        canvas.drawText(price, 56f, y + 34f, paints.mono)
     }
 
     suspend fun writeCsvExport(quotes: List<WashQuoteEntity>): File = withContext(Dispatchers.IO) {
         val exportsDir = File(context.cacheDir, "exports").apply { mkdirs() }
         val file = File(exportsDir, "softmix_quotes_${System.currentTimeMillis()}.csv")
-        val header = listOf("Client", "Surface", "SqFt", "TargetSH%", "Package", "PriceUSD", "ChemCostUSD", "Margin%")
+        val header = listOf(
+            "Client",
+            "Surface",
+            "SqFt",
+            "TargetSH%",
+            "Package",
+            "PriceUSD",
+            "ChemCostUSD",
+            "Margin%",
+        )
         val rows = quotes.take(CsvSanitizer.MAX_IMPORT_ROWS).map { q ->
             listOf(
                 q.clientLabel.ifBlank { "Unnamed" },

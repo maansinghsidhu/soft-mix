@@ -107,19 +107,11 @@ fun BidCardStackScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DimensionsInputCard(
     input: AreaBidInput,
     onUpdateInput: ((AreaBidInput) -> AreaBidInput) -> Unit,
 ) {
-    var lengthText by remember(input.lengthFt) { mutableStateOf(trimDecimal(input.lengthFt)) }
-    var widthText by remember(input.widthFt) { mutableStateOf(trimDecimal(input.widthFt)) }
-    var directSqFtText by remember(input.directSqFt) { mutableStateOf(trimDecimal(input.directSqFt)) }
-    var linearText by remember(input.linearFt) { mutableStateOf(trimDecimal(input.linearFt)) }
-    var rateText by remember(input.ratePerSqFt) { mutableStateOf(QuoteFormatter.formatNum(input.ratePerSqFt)) }
-    var minText by remember(input.minimumChargeUsd) { mutableStateOf(trimDecimal(input.minimumChargeUsd)) }
-
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
@@ -154,117 +146,132 @@ private fun DimensionsInputCard(
                     }
                 },
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(stringResource(R.string.toggle_direct_sqft), style = MaterialTheme.typography.bodyMedium)
-                Switch(
-                    checked = input.useDirectSqFt,
-                    onCheckedChange = { useDirect -> onUpdateInput { it.copy(useDirectSqFt = useDirect) } },
-                    modifier = Modifier.testTag("switch_direct_sqft"),
-                )
-            }
-            if (input.useDirectSqFt) {
-                DecimalField(
-                    value = directSqFtText,
-                    label = stringResource(R.string.label_direct_sqft),
-                    tag = "input_direct_sqft",
-                    onValueChange = { raw ->
-                        directSqFtText = raw
-                        raw.toDoubleOrNull()?.let { v ->
-                            onUpdateInput { it.copy(directSqFt = v.coerceAtLeast(0.0)) }
-                        }
-                    },
-                )
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    DecimalField(
-                        value = lengthText,
-                        label = stringResource(R.string.label_length_ft),
-                        tag = "input_length_ft",
-                        modifier = Modifier.weight(1f),
-                        onValueChange = { raw ->
-                            lengthText = raw
-                            raw.toDoubleOrNull()?.let { v ->
-                                onUpdateInput { it.copy(lengthFt = v.coerceAtLeast(0.0)) }
-                            }
-                        },
-                    )
-                    DecimalField(
-                        value = widthText,
-                        label = stringResource(R.string.label_width_ft),
-                        tag = "input_width_ft",
-                        modifier = Modifier.weight(1f),
-                        onValueChange = { raw ->
-                            widthText = raw
-                            raw.toDoubleOrNull()?.let { v ->
-                                onUpdateInput { it.copy(widthFt = v.coerceAtLeast(0.0)) }
-                            }
-                        },
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                DecimalField(
-                    value = linearText,
-                    label = stringResource(R.string.label_linear_ft),
-                    tag = "input_linear_ft",
-                    modifier = Modifier.weight(1f),
-                    onValueChange = { raw ->
-                        linearText = raw
-                        raw.toDoubleOrNull()?.let { v ->
-                            onUpdateInput { it.copy(linearFt = v.coerceAtLeast(0.0)) }
-                        }
-                    },
-                )
-                DecimalField(
-                    value = rateText,
-                    label = stringResource(R.string.label_rate_sqft),
-                    tag = "input_rate_sqft",
-                    modifier = Modifier.weight(1f),
-                    onValueChange = { raw ->
-                        rateText = raw
-                        raw.toDoubleOrNull()?.let { v ->
-                            onUpdateInput { it.copy(ratePerSqFt = v.coerceAtLeast(0.0)) }
-                        }
-                    },
-                )
-            }
+            AreaFieldsGroup(input = input, onUpdateInput = onUpdateInput)
+            PitchSelectorRow(
+                selected = input.pitchMultiplier,
+                onSelect = { pitch -> onUpdateInput { it.copy(pitchMultiplier = pitch) } },
+            )
+        }
+    }
+}
+
+@Composable
+private fun AreaFieldsGroup(
+    input: AreaBidInput,
+    onUpdateInput: ((AreaBidInput) -> AreaBidInput) -> Unit,
+) {
+    var lengthText by remember(input.lengthFt) { mutableStateOf(trimDecimal(input.lengthFt)) }
+    var widthText by remember(input.widthFt) { mutableStateOf(trimDecimal(input.widthFt)) }
+    var directSqFtText by remember(input.directSqFt) { mutableStateOf(trimDecimal(input.directSqFt)) }
+    var linearText by remember(input.linearFt) { mutableStateOf(trimDecimal(input.linearFt)) }
+    var rateText by remember(input.ratePerSqFt) { mutableStateOf(QuoteFormatter.formatNum(input.ratePerSqFt)) }
+    var minText by remember(input.minimumChargeUsd) { mutableStateOf(trimDecimal(input.minimumChargeUsd)) }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(stringResource(R.string.toggle_direct_sqft), style = MaterialTheme.typography.bodyMedium)
+        Switch(
+            checked = input.useDirectSqFt,
+            onCheckedChange = { useDirect -> onUpdateInput { it.copy(useDirectSqFt = useDirect) } },
+            modifier = Modifier.testTag("switch_direct_sqft"),
+        )
+    }
+    if (input.useDirectSqFt) {
+        DecimalField(
+            value = directSqFtText,
+            label = stringResource(R.string.label_direct_sqft),
+            tag = "input_direct_sqft",
+            onValueChange = { raw ->
+                directSqFtText = raw
+                raw.toDoubleOrNull()?.let { v -> onUpdateInput { it.copy(directSqFt = v.coerceAtLeast(0.0)) } }
+            },
+        )
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             DecimalField(
-                value = minText,
-                label = stringResource(R.string.label_min_charge),
-                tag = "input_min_charge",
+                value = lengthText,
+                label = stringResource(R.string.label_length_ft),
+                tag = "input_length_ft",
+                modifier = Modifier.weight(1f),
                 onValueChange = { raw ->
-                    minText = raw
-                    raw.toDoubleOrNull()?.let { v ->
-                        onUpdateInput { it.copy(minimumChargeUsd = v.coerceAtLeast(0.0)) }
-                    }
+                    lengthText = raw
+                    raw.toDoubleOrNull()?.let { v -> onUpdateInput { it.copy(lengthFt = v.coerceAtLeast(0.0)) } }
                 },
             )
-            Text(stringResource(R.string.label_pitch_multiplier), style = MaterialTheme.typography.labelLarge)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                PitchMultiplier.entries.forEach { pitch ->
-                    FilterChip(
-                        selected = input.pitchMultiplier == pitch,
-                        onClick = { onUpdateInput { it.copy(pitchMultiplier = pitch) } },
-                        label = { Text(pitch.label, style = MonoMetricStyle) },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("chip_pitch_${pitch.name.lowercase()}"),
-                    )
-                }
-            }
+            DecimalField(
+                value = widthText,
+                label = stringResource(R.string.label_width_ft),
+                tag = "input_width_ft",
+                modifier = Modifier.weight(1f),
+                onValueChange = { raw ->
+                    widthText = raw
+                    raw.toDoubleOrNull()?.let { v -> onUpdateInput { it.copy(widthFt = v.coerceAtLeast(0.0)) } }
+                },
+            )
+        }
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        DecimalField(
+            value = linearText,
+            label = stringResource(R.string.label_linear_ft),
+            tag = "input_linear_ft",
+            modifier = Modifier.weight(1f),
+            onValueChange = { raw ->
+                linearText = raw
+                raw.toDoubleOrNull()?.let { v -> onUpdateInput { it.copy(linearFt = v.coerceAtLeast(0.0)) } }
+            },
+        )
+        DecimalField(
+            value = rateText,
+            label = stringResource(R.string.label_rate_sqft),
+            tag = "input_rate_sqft",
+            modifier = Modifier.weight(1f),
+            onValueChange = { raw ->
+                rateText = raw
+                raw.toDoubleOrNull()?.let { v -> onUpdateInput { it.copy(ratePerSqFt = v.coerceAtLeast(0.0)) } }
+            },
+        )
+    }
+    DecimalField(
+        value = minText,
+        label = stringResource(R.string.label_min_charge),
+        tag = "input_min_charge",
+        onValueChange = { raw ->
+            minText = raw
+            raw.toDoubleOrNull()?.let { v -> onUpdateInput { it.copy(minimumChargeUsd = v.coerceAtLeast(0.0)) } }
+        },
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PitchSelectorRow(
+    selected: PitchMultiplier,
+    onSelect: (PitchMultiplier) -> Unit,
+) {
+    Text(stringResource(R.string.label_pitch_multiplier), style = MaterialTheme.typography.labelLarge)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        PitchMultiplier.entries.forEach { pitch ->
+            FilterChip(
+                selected = selected == pitch,
+                onClick = { onSelect(pitch) },
+                label = { Text(pitch.label, style = MonoMetricStyle) },
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("chip_pitch_${pitch.name.lowercase()}"),
+            )
         }
     }
 }

@@ -62,21 +62,26 @@ class SubstrateStainAdvisor(
 
         val promptText = buildString {
             appendLine("You are an expert exterior soft-wash chemical advisor.")
-            appendLine("Inspect this exterior property photo (contractor hint: ${selectedSurface.name}).")
             appendLine(
-                "Classify organic stains (algae, moss, lichen, gloeocapsa magma) " +
-                    "vs inorganic stains (rust, battery acid, efflorescence, oxidation).",
+                "Inspect this exterior property photo (hint: ${selectedSurface.name}).",
             )
             appendLine(
-                "Flag delicate substrates (oxidized aluminum/vinyl, raw cedar, " +
+                "Classify organic stains (algae, moss, lichen) vs " +
+                    "inorganic stains (rust, battery acid, efflorescence).",
+            )
+            appendLine(
+                "Flag delicate substrates (oxidized siding, cedar, " +
                     "limestone, painted trim, solar panels).",
             )
-            appendLine("Return ONLY valid JSON matching these keys:")
+            appendLine("Return ONLY valid JSON with these keys:")
             appendLine(
-                """{"stainCategory":"...","detectedSubstrate":"...",
-                    |"delicateSurfaceFlags":["..."],"safeShRangeLabel":"...",
-                    |"recommendedShPercent":1.2,"surfactantPrepChecklist":["..."],
-                    |"safetyWarnings":"..."}""".trimMargin().replace("\n", ""),
+                "{\"stainCategory\":\"...\"," +
+                    "\"detectedSubstrate\":\"...\"," +
+                    "\"delicateSurfaceFlags\":[\"...\"]," +
+                    "\"safeShRangeLabel\":\"...\"," +
+                    "\"recommendedShPercent\":1.2," +
+                    "\"surfactantPrepChecklist\":[\"...\"]," +
+                    "\"safetyWarnings\":\"...\"}",
             )
         }
 
@@ -182,7 +187,10 @@ class SubstrateStainAdvisor(
                     "Organic Moss & Mortar Mildew"
                 },
                 detectedSubstrate = "Clay Brick & Lime Mortar",
-                delicateSurfaceFlags = listOf("Historic soft mortar joints", "Limestone cap sensitivity"),
+                delicateSurfaceFlags = listOf(
+                    "Historic soft mortar joints",
+                    "Limestone cap sensitivity",
+                ),
                 safeShRangeLabel = "2.0% - 3.5% SH",
                 recommendedShPercent = 2.5,
                 surfactantPrepChecklist = listOf(
@@ -190,7 +198,8 @@ class SubstrateStainAdvisor(
                     "Use 2.5% SH for dark mortar mildew",
                     "Rinse limestone sills immediately after dwell",
                 ),
-                safetyWarnings = "Avoid blasting weathered mortar joints; SH will not remove white salt efflorescence.",
+                safetyWarnings = "Avoid blasting weathered mortar; " +
+                    "SH will not remove white salt efflorescence.",
                 isLiveAi = false,
             )
         }
