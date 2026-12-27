@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SoftMix</string>
+    <string name="app_tagline">منصة النسب وقرص الغسيل</string>
+    <string name="widget_name">نسبة منصة SoftMix</string>
+    <string name="widget_description">قرص خلط الغسيل الناعم المباشر وبطاقة نسبة خلط هيبوكلوريت الصوديوم</string>
+    <string name="widget_tap_to_dial">انقر لضبط القرص</string>
+    <string name="shortcut_dial_short">قرص الخلط</string>
+    <string name="shortcut_dial_long">فتح قرص خلط النسب</string>
+    <string name="shortcut_bid_short">تقدير المساحة</string>
+    <string name="shortcut_bid_long">فتح منسق عروض الأسعار للسطح</string>
+
+    <!-- Navigation & Header -->
+    <string name="nav_dial">منصة القرص</string>
+    <string name="nav_bid">سجل العروض</string>
+    <string name="nav_rigs">مرآب المعدات</string>
+    <string name="nav_ai_sync">المستشار</string>
+    <string name="action_pro_badge">برو</string>
+    <string name="action_upgrade_badge">احصل على برو</string>
+    <string name="cd_settings">فتح الإعدادات</string>
+    <string name="cd_pro_paywall">فتح خيارات SoftMix Pro</string>
+
+    <!-- Surface Types -->
+    <string name="surface_vinyl">واجهات الفينيل</string>
+    <string name="surface_stucco">الجبس / EIFS</string>
+    <string name="surface_roof">أسطح القرميد</string>
+    <string name="surface_concrete">الخرسانة</string>
+    <string name="surface_wood">الأخشاب</string>
+    <string name="surface_brick">الطوب والحجر</string>
+
+    <!-- Delivery Modes & Downstream -->
+    <string name="mode_proportioner">قرص 0–5</string>
+    <string name="mode_batch_tank">خزان الدفعة</string>
+    <string name="mode_downstream">التدفق السفلي</string>
+    <string name="label_source_sh" formatted="false">نسبة الهيبوكلوريت المصدر %</string>
+    <string name="label_sh_valve">صمام الهيبوكلوريت (0–5)</string>
+    <string name="label_water_valve">صمام المياه</string>
+    <string name="label_surfactant_oz">المادة الفعالة (أونصة/جالون)</string>
+    <string name="label_tank_gal">حجم الخزان (جالون)</string>
+    <string name="label_target_sh" formatted="false">نسبة الهيبوكلوريت المستهدفة %</string>
+    <string name="label_injector_ratio">نسبة الحاقن</string>
+    <string name="label_pump_gpm">تدفق المضخة (جالون/دقيقة)</string>
+    
+    <!-- Dial Readouts & Safety -->
+    <string name="readout_output_sh">مخرج هيبوكلوريت مباشر</string>
+    <string name="readout_sh_gallons">مادة كيميائية</string>
+    <string name="readout_water_gallons">مياه نظيفة</string>
+    <string name="readout_surf_ounces">المادة الفعالة</string>
+    <string name="readout_chem_cost">تكلفة المواد</string>
+    <string name="readout_recommended_dial">قرص الهيبوكلوريت المقترح: %1$s</string>
+    <string name="safety_optimal">القوة المثلى الآمنة لـ %1$s</string>
+    <string name="safety_under">أقل من القوة الموصى بها — زد نسبة الهيبوكلوريت أو القرص</string>
+    <string name="safety_high">تحذير هيبوكلوريت عالي — اختبر مكاناً مخفياً وابلل النباتات مسبقاً</string>
+    <string name="safety_downstream_cap">الحاقن محدود عند %1$s%% — انتقل إلى الخزان أو القرص لقوة الأسطح</string>
+    <string name="btn_apply_recommended_dial">التثبيت على القرص الآمن</string>
+    <string name="btn_save_rig_preset">حفظ وتثبيت المعدة</string>
+    <string name="btn_send_to_bid">تقدير سعر هذا الخليط</string>
+
+    <!-- Area & Surface Bid Card Stack -->
+    <string name="bid_card_dimensions">أبعاد وميل السطح</string>
+    <string name="bid_card_chemicals">قياسات المواد والهامش</string>
+    <string name="bid_card_packages">حزمة العروض (جيد / أفضل / الأفضل)</string>
+    <string name="label_client_name">اسم العميل أو العقار</string>
+    <string name="hint_client_name">مثال: ممر أوكريدج</string>
+    <string name="label_length_ft">الطول (قدم)</string>
+    <string name="label_width_ft">العرض (قدم)</string>
+    <string name="label_direct_sqft">قدم مربع مباشر</string>
+    <string name="toggle_direct_sqft">إدخال إجمالي الأقدام المربعة</string>
+    <string name="label_linear_ft">أقدام خطية للرصيف</string>
+    <string name="label_pitch_multiplier">الميل / الارتفاع</string>
+    <string name="label_rate_sqft">السعر ($ / قدم مربع)</string>
+    <string name="label_min_charge">الحد الأدنى للرسوم ($)</string>
+    <string name="metric_effective_sqft">الأقدام الفعالة</string>
+    <string name="metric_mix_gallons">إجمالي الخليط</string>
+    <string name="metric_gross_margin">الهامش الإجمالي</string>
+    <string name="tier_good">جيد · غسيل قياسي</string>
+    <string name="tier_better">أفضل · معالجة لاحقة وزجاج</string>
+    <string name="tier_best">الأفضل · إزالة الصدأ وتحضير العزل</string>
+    <string name="btn_save_quote">حفظ عرض السعر</string>
+    <string name="btn_share_sms">مشاركة عبر الرسائل</string>
+    <string name="btn_export_csv">تصدير ملف CSV</string>
+    <string name="btn_export_pdf">عرض سعر PDF للمحترفين</string>
+    <string name="section_saved_quotes">عروض الأسعار المحفوظة</string>
+    <string name="empty_quotes_title">لا توجد عروض أسعار محفوظة</string>
+    <string name="empty_quotes_body">قم بتكوين أبعاد السطح أعلاه وانقر فوق حفظ عرض السعر لتسجيل هوامش العميل.</string>
+
+    <!-- Rig Garage & Margin Ledger -->
+    <string name="section_rig_presets">إعدادات المعدات والحاقن المحفوظة</string>
+    <string name="section_margin_ledger">دفتر الهامش والمواد الموسمي</string>
+    <string name="ledger_total_revenue">إجمالي العروض</string>
+    <string name="ledger_total_chem">إنفاق المواد</string>
+    <string name="ledger_avg_margin">متوسط الهامش</string>
+    <string name="btn_pin_widget">تثبيت على الويدجت</string>
+    <string name="badge_widget_pinned">تم تثبيت الويدجت</string>
+    <string name="btn_load_preset">تحميل إلى القرص</string>
+    <string name="btn_export_json">تصدير نسخة احتياطية JSON</string>
+    <string name="btn_import_json">استيراد نسخة احتياطية JSON</string>
+    <string name="empty_rigs_title">لا توجد إعدادات معدات محفوظة</string>
+    <string name="empty_rigs_body">اضبط نظام الخلط أو الحاقن على منصة القرص واحفظه للاستدعاء السريع.</string>
+    <string name="dialog_save_preset_title">حفظ إعداد معدات الخلط</string>
+    <string name="label_preset_name">اسم المعدة / الفوهة</string>
+    <string name="hint_preset_name">مثال: 5.5 جالون فينيلي 10:1</string>
+    <string name="dialog_confirm_delete_title">حذف السجل المحفوظ؟</string>
+    <string name="dialog_confirm_delete_body">إزالة %1$s نهائياً من التخزين المحلي؟</string>
+    <string name="action_confirm">تأكيد</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_delete">حذف</string>
+
+    <!-- AI Stain & Substrate Advisor + Cloud Sync -->
+    <string name="advisor_header">مستشار أمان البقع والسطح بالذكاء الاصطناعي</string>
+    <string name="advisor_subtitle">محدد الصور بدون أذونات يفحص الطحالب العضوية مقابل الصدأ ويحدد الأسطح الحساسة.</string>
+    <string name="btn_pick_photo">اختر صورة خارجية</string>
+    <string name="btn_sample_analysis">تشغيل فحص العينة الميدانية</string>
+    <string name="badge_live_gemini">جيميني 2.5 فلاش المباشر</string>
+    <string name="badge_offline_preview">معاينة استدلالية دون اتصال</string>
+    <string name="label_stain_category">تصنيف البقعة</string>
+    <string name="label_detected_substrate">السطح المكتشف</string>
+    <string name="label_safe_sh_range">نطاق الهيبوكلوريت الآمن</string>
+    <string name="label_delicate_flags">تحذيرات الأسطح الحساسة</string>
+    <string name="label_prep_checklist">قائمة التحقق للمادة الفعالة والبلل</string>
+    <string name="btn_apply_ai_sh">تطبيق نسبة %1$s%% على القرص</string>
+    <string name="sync_header">مزامنة سحابية لأطقم العمل</string>
+    <string name="sync_subtitle">تسجيل دخول Google الاختياري يزامن المعدات والعروض وفحوصات الذكاء الاصطناعي.</string>
+    <string name="btn_google_signin">تسجيل الدخول بواسطة Google</string>
+    <string name="btn_sync_now">مزامنة السجلات الآن</string>
+    <string name="btn_sign_out">تسجيل الخروج</string>
+    <string name="sync_signed_in_as">مسجل الدخول باسم: %1$s</string>
+    <string name="sync_offline_notice">وضع العمل دون اتصال نشط. تبدأ المزامنة السحابية تلقائياً عند تسجيل الدخول.</string>
+
+    <!-- Paywall & Settings -->
+    <string name="paywall_title">حزمة SoftMix Pro الميدانية</string>
+    <string name="paywall_subtitle">افتح فحص البقع بالذكاء الاصطناعي، وعروض الأسعار بصيغة PDF، ومزامنة السحاب.</string>
+    <string name="plan_monthly_title">برو الشهري</string>
+    <string name="plan_yearly_title">برو السنوي · الأفضل قيمة</string>
+    <string name="plan_lifetime_title">فتح المعدات مدى الحياة</string>
+    <string name="btn_subscribe_plan">اختر الخطة</string>
+    <string name="btn_restore_purchases">استعادة المشتريات</string>
+    <string name="paywall_pending_notice">عملية الشراء بانتظار التأكيد في Google Play.</string>
+    <string name="paywall_active_notice">SoftMix Pro مفعل على هذا الجهاز.</string>
+    <string name="label_debug_pro_preview">معاينة برو للتصحيح (فحص دون اتصال)</string>
+    <string name="settings_title">إعدادات لوحة التحكم الميدانية</string>
+    <string name="settings_theme">قطبية العرض</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">ضوء النهار</string>
+    <string name="theme_dark">ليلي</string>
+    <string name="settings_dynamic_color">ألوان Material You الديناميكية</string>
+    <string name="settings_chem_costs">تكاليف المواد الافتراضية</string>
+    <string name="label_sh_cost_gal">سعر الهيبوكلوريت ($ / جالون)</string>
+    <string name="label_surf_cost_gal">سعر المادة الفعالة ($ / جالون)</string>
+    <string name="settings_company_profile">روتر عرض السعر العلامة التجارية</string>
+    <string name="label_company_name">اسم الشركة</string>
+    <string name="label_company_phone">هاتف الطوارئ</string>
+    <string name="btn_privacy_policy">سياسة الخصوصية</string>
+    <string name="pro_gate_hint">ميزة برو — انقر للافتحاص أو المعاينة في الإعدادات</string>
+</resources>

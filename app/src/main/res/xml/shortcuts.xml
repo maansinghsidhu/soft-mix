@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="open_dial_deck"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_dial_short"
+        android:shortcutLongLabel="@string/shortcut_dial_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.northfield.softmix"
+            android:targetClass="com.northfield.softmix.MainActivity">
+            <extra android:name="start_destination" android:value="dial" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_bid_stack"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_bid_short"
+        android:shortcutLongLabel="@string/shortcut_bid_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.northfield.softmix"
+            android:targetClass="com.northfield.softmix.MainActivity">
+            <extra android:name="start_destination" android:value="bid" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer calibrated dial ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,24A30,30 0 1,1 53.99,24Z"
+        android:strokeWidth="6"
+        android:strokeColor="#0284C7" />
+    <!-- Active safety-lime arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M31.5,73.2A30,30 0 1,1 76.5,73.2"
+        android:strokeWidth="6"
+        android:strokeColor="#84CC16"
+        android:strokeLineCap="round" />
+    <!-- Inner valve droplet & dial pointer -->
+    <path
+        android:fillColor="#F0F6FA"
+        android:pathData="M54,36C54,36 42,50 42,58.5A12,12 0 0,0 66,58.5C66,50 54,36 54,36Z" />
+    <path
+        android:fillColor="#0284C7"
+        android:pathData="M54,48L59,59A5,5 0 0,1 49,59Z" />
+</vector>

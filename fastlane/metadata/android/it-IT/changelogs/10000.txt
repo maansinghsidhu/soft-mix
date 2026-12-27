@@ -1,0 +1,1 @@
+Prima versione di SoftMix con quadrante tattile, calcolatore di preventivi, widget e consulente IA Pro.

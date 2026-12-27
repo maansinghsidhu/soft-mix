@@ -1,0 +1,19 @@
+SoftMix is a high-contrast, sunlight-readable field calculator and bid builder built specifically for pressure-washing and soft-wash contractors.
+
+Stop squinting at tiny CRM screens or guessing sodium hypochlorite (SH) dilution math on the driveway. Dial exact SH%, water flow, and surfactant dosing with wet-glove controls—100% offline, with zero forced sign-up and zero ads.
+
+CORE FREE FIELD TOOLS
+• Tactile Dual-Ring Proportioner Dial (0–5): Simulate SH, water, and surfactant metering valves with haptic detents and instant live output % readouts.
+• Batch Tank & Downstream Injector Math: Calculate exact SH gallons, water gallons, and surfactant oz for batch tanks or 10:1, 15:1, and 20:1 downstream injectors (with automatic cap warnings so you never try to downstream roof strength).
+• Surface Safety Presets: Built-in target SH ranges and gallon coverage for Vinyl Siding, Stucco/EIFS, Asphalt Shingle Roofs, Concrete Driveways, Wood Decks, and Brick Masonry.
+• Area & Linear Bid Estimator: Calculate effective square footage with pitch and multi-story multipliers (1.00x–1.55x), chemical cost, gross margin %, and Good/Better/Best quotes.
+• Instant Quote Sharing & Glance Widget: Share clean SMS estimates or CSV spreadsheets, and pin your active rig ratio directly to your home screen via the Jetpack Glance widget.
+
+SOFTMIX PRO FIELD SUITE
+• AI Stain & Substrate Safety Advisor: Pick an exterior photo via the zero-permission Android Photo Picker to classify organic algae vs. rust/efflorescence, flag delicate surfaces, and apply safe SH% ranges directly to your dial.
+• Branded Homeowner PDF Proposals: Generate clean Good / Better / Best wash + seal-prep PDFs with your company header.
+• Multi-Device Crew Sync: Optional Google sign-in syncs saved rigs, wash quotes, and AI advisories across your estimator phone and rig crew tablets.
+
+PRIVACY & PERMISSIONS
+• Zero sensitive runtime permissions required.
+• Offline-first local Room database; optional cloud sync and AI features are strictly user-initiated.

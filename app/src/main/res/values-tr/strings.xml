@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SoftMix</string>
+    <string name="app_tagline">Orantı &amp; Yıkama Teklif Hesaplayıcı</string>
+    <string name="widget_name">SoftMix Oran Kadranı</string>
+    <string name="widget_description">Canlı yumuşak yıkama oran kadranı ve sodyum hipoklorit (SH) kartı</string>
+    <string name="widget_tap_to_dial">Ayarlamak için dokun</string>
+    <string name="shortcut_dial_short">Karışım Kadranı</string>
+    <string name="shortcut_dial_long">Orantı Karışım Kadranını Aç</string>
+    <string name="shortcut_bid_short">Alan Teklifi</string>
+    <string name="shortcut_bid_long">Yüzey Teklif Hesaplayıcısını Aç</string>
+
+    <!-- Navigation & Header -->
+    <string name="nav_dial">Kadran Paneli</string>
+    <string name="nav_bid">Teklifler</string>
+    <string name="nav_rigs">Ekipman Garajı</string>
+    <string name="nav_ai_sync">Danışman</string>
+    <string name="action_pro_badge">PRO</string>
+    <string name="action_upgrade_badge">PRO\'YA GEÇ</string>
+    <string name="cd_settings">Ayarları aç</string>
+    <string name="cd_pro_paywall">SoftMix Pro seçeneklerini aç</string>
+
+    <!-- Surface Types -->
+    <string name="surface_vinyl">Vinil Cephe</string>
+    <string name="surface_stucco">Sıva / EIFS</string>
+    <string name="surface_roof">Çatı Kiremiti</string>
+    <string name="surface_concrete">Beton</string>
+    <string name="surface_wood">Ahşap Teras</string>
+    <string name="surface_brick">Tuğla &amp; Taş</string>
+
+    <!-- Delivery Modes & Downstream -->
+    <string name="mode_proportioner">Kadran 0–5</string>
+    <string name="mode_batch_tank">Parti Tankı</string>
+    <string name="mode_downstream">Hat Üstü Enjektör</string>
+    <string name="label_source_sh" formatted="false">Kaynak SH %</string>
+    <string name="label_sh_valve">SH Vanası (0–5)</string>
+    <string name="label_water_valve">Su Vanası</string>
+    <string name="label_surfactant_oz">Yüzey Aktif (oz/gal)</string>
+    <string name="label_tank_gal">Tank Boyutu (gal)</string>
+    <string name="label_target_sh" formatted="false">Hedef SH %</string>
+    <string name="label_injector_ratio">Enjektör Oranı</string>
+    <string name="label_pump_gpm">Pompa Debisi (GPM)</string>
+
+    <!-- Dial Readouts & Safety -->
+    <string name="readout_output_sh">CANLI ÇIKIŞ SH</string>
+    <string name="readout_sh_gallons">SH Kimyasalı</string>
+    <string name="readout_water_gallons">Temiz Su</string>
+    <string name="readout_surf_ounces">Yüzey Aktif</string>
+    <string name="readout_chem_cost">Kimyasal Maliyeti</string>
+    <string name="readout_recommended_dial">Önerilen SH Kadranı: %1$s</string>
+    <string name="safety_optimal">%1$s için güvenli optimum güç</string>
+    <string name="safety_under">Önerilen gücün altında — SH\'yi veya kadranı artırın</string>
+    <string name="safety_high">Yüksek SH uyarısı — gizli alanı test edin &amp; bitkileri ıslatın</string>
+    <string name="safety_downstream_cap">Enjektör %1$s%% SH ile sınırlı — çatı gücü için Parti veya Kadran\'a geçin</string>
+    <string name="btn_apply_recommended_dial">Güvenli Kadrana Ayarla</string>
+    <string name="btn_save_rig_preset">Ekipmanı Kaydet</string>
+    <string name="btn_send_to_bid">Bu Karışımı Fiyatlandır</string>
+
+    <!-- Area & Surface Bid Card Stack -->
+    <string name="bid_card_dimensions">Yüzey Ölçüleri &amp; Eğim</string>
+    <string name="bid_card_chemicals">Kimyasal &amp; Marj Telemetrisi</string>
+    <string name="bid_card_packages">İyi / Daha İyi / En İyi Teklif</string>
+    <string name="label_client_name">Müşteri veya Mülk Adı</string>
+    <string name="hint_client_name">örn. Çınar Sokak Girişi</string>
+    <string name="label_length_ft">Uzunluk (ft)</string>
+    <string name="label_width_ft">Genişlik (ft)</string>
+    <string name="label_direct_sqft">Doğrudan Sq Ft</string>
+    <string name="toggle_direct_sqft">Toplam Sq Ft Gir</string>
+    <string name="label_linear_ft">Kaldırım Doğrusal ft</string>
+    <string name="label_pitch_multiplier">Eğim / Yükseklik</string>
+    <string name="label_rate_sqft">Oran ($ / sq ft)</string>
+    <string name="label_min_charge">Minimum Ücret ($)</string>
+    <string name="metric_effective_sqft">Etkili Sq Ft</string>
+    <string name="metric_mix_gallons">Toplam Karışım</string>
+    <string name="metric_gross_margin">Brüt Marj</string>
+    <string name="tier_good">İyi · Standart Yıkama</string>
+    <string name="tier_better">Daha İyi · Son İşlem &amp; Cam</string>
+    <string name="tier_best">En İyi · Pas Temizliği &amp; Sızdırmazlık</string>
+    <string name="btn_save_quote">Teklifi Kaydet</string>
+    <string name="btn_share_sms">SMS Paylaş</string>
+    <string name="btn_export_csv">CSV Dışa Aktar</string>
+    <string name="btn_export_pdf">Pro PDF Teklif</string>
+    <string name="section_saved_quotes">Kaydedilen Saha Teklifleri</string>
+    <string name="empty_quotes_title">Henüz Kayıtlı Teklif Yok</string>
+    <string name="empty_quotes_body">Yukarıdan yüzey ölçülerini yapılandırın ve marjları kaydetmek için Teklifi Kaydet\'e dokunun.</string>
+
+    <!-- Rig Garage & Margin Ledger -->
+    <string name="section_rig_presets">Kaydedilen Ekipman &amp; Enjektörler</string>
+    <string name="section_margin_ledger">Sezonluk Kimyasal &amp; Marj Defteri</string>
+    <string name="ledger_total_revenue">Teklif Edilen Toplam</string>
+    <string name="ledger_total_chem">Kimyasal Gideri</string>
+    <string name="ledger_avg_margin">Ort. Marj</string>
+    <string name="btn_pin_widget">Widget\'a Sabitle</string>
+    <string name="badge_widget_pinned">Widget Sabitlendi</string>
+    <string name="btn_load_preset">Kadrana Yükle</string>
+    <string name="btn_export_json">JSON Yedek Dışa Aktar</string>
+    <string name="btn_import_json">JSON Yedek İçe Aktar</string>
+    <string name="empty_rigs_title">Kayıtlı Ekipman Yok</string>
+    <string name="empty_rigs_body">Kadran Panelinde oranınızı ayarlayın ve hızlı erişim için garaja kaydedin.</string>
+    <string name="dialog_save_preset_title">Ekipman Ön Ayarını Kaydet</string>
+    <string name="label_preset_name">Ekipman / Uç Adı</string>
+    <string name="hint_preset_name">örn. 5.5 GPM Vinil 10:1</string>
+    <string name="dialog_confirm_delete_title">Kayıt Silinsin mi?</string>
+    <string name="dialog_confirm_delete_body">%1$s kalıcı olarak yerel depolamadan kaldırılsın mı?</string>
+    <string name="action_confirm">Onayla</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_delete">Sil</string>
+
+    <!-- AI Stain & Substrate Advisor + Cloud Sync -->
+    <string name="advisor_header">Yapay Zeka Leke &amp; Yüzey Danışmanı</string>
+    <string name="advisor_subtitle">Organik algler ile pası sınıflandırmak ve hassas yüzeyleri tespit etmek için dış mekan fotoğrafları seçin.</string>
+    <string name="btn_pick_photo">Dış Mekan Fotoğrafı Seç</string>
+    <string name="btn_sample_analysis">Saha Numunesi Kontrolü</string>
+    <string name="badge_live_gemini">Canlı Gemini 2.5 Flash</string>
+    <string name="badge_offline_preview">Çevrimdışı Sezgisel Önizleme</string>
+    <string name="label_stain_category">Leke Sınıflandırması</string>
+    <string name="label_detected_substrate">Tespit Edilen Yüzey</string>
+    <string name="label_safe_sh_range">Güvenli SH Aralığı</string>
+    <string name="label_delicate_flags">Hassas Yüzey Uyarıları</string>
+    <string name="label_prep_checklist">Yüzey Aktif &amp; Islatma Kontrol Listesi</string>
+    <string name="btn_apply_ai_sh">%1$s%% SH Değerini Kadrana Uygula</string>
+    <string name="sync_header">Çoklu Cihaz Ekip Bulut Senkronizasyonu</string>
+    <string name="sync_subtitle">İsteğe bağlı Google oturum açma; ekipmanları, teklifleri ve yapay zeka analizlerini tablet ve telefonlar arasında senkronize eder.</string>
+    <string name="btn_google_signin">Google ile Oturum Aç</string>
+    <string name="btn_sync_now">Kayıtları Şimdi Eşitle</string>
+    <string name="btn_sign_out">Oturumu Kapat</string>
+    <string name="sync_signed_in_as">Oturum açıldı: %1$s</string>
+    <string name="sync_offline_notice">Çevrimdışı öncelikli mod aktif. Oturum açıldığında bulut eşitlemesi otomatik başlar.</string>
+
+    <!-- Paywall & Settings -->
+    <string name="paywall_title">SoftMix Pro Saha Paketi</string>
+    <string name="paywall_subtitle">Gemini fotoğraf leke denetimini, kurumsal başlıklı PDF tekliflerini ve bulut senkronizasyonunu açın.</string>
+    <string name="plan_monthly_title">Aylık Pro</string>
+    <string name="plan_yearly_title">Yıllık Pro · En İyi Değer</string>
+    <string name="plan_lifetime_title">Ömür Boyu Ekipman Kilidi</string>
+    <string name="btn_subscribe_plan">Planı Seç</string>
+    <string name="btn_restore_purchases">Satın Alımları Geri Yükle</string>
+    <string name="paywall_pending_notice">Google Play\'de satın alma onayı bekleniyor.</string>
+    <string name="paywall_active_notice">SoftMix Pro bu cihazda aktif.</string>
+    <string name="label_debug_pro_preview">Pro Önizlemesinde Hata Ayıkla (Çevrimdışı QA)</string>
+    <string name="settings_title">Saha Konsolu Ayarları</string>
+    <string name="settings_theme">Ekran Polaritesi</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Gün Işığı</string>
+    <string name="theme_dark">Gece</string>
+    <string name="settings_dynamic_color">Material You Dinamik Renk</string>
+    <string name="settings_chem_costs">Varsayılan Kimyasal Maliyetleri</string>
+    <string name="label_sh_cost_gal">SH Fiyatı ($ / gal)</string>
+    <string name="label_surf_cost_gal">Yüzey Aktif Fiyatı ($ / gal)</string>
+    <string name="settings_company_profile">Markalı Teklif Başlığı</string>
+    <string name="label_company_name">Şirket Adı</string>
+    <string name="label_company_phone">Sevk Telefonu</string>
+    <string name="btn_privacy_policy">Gizlilik Politikası</string>
+    <string name="pro_gate_hint">Pro özellik — kilidi açmak veya önizlemek için dokun</string>
+</resources>

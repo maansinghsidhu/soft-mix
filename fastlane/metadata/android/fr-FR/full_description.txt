@@ -1,0 +1,17 @@
+SoftMix est un instrument de terrain à fort contraste et lisible en plein soleil, conçu spécifiquement pour les professionnels du lavage sous pression et du soft-wash.
+
+Arrêtez d'estimer les calculs de dilution d'hypochlorite de sodium (SH) sur le chantier. Dosez avec précision le % de SH, le débit d'eau et le surfactant grâce à des commandes tactiles adaptées aux gants : 100% hors-ligne, sans connexion obligatoire et sans publicité.
+
+OUTILS PRINCIPAUX GRATUITS
+• Cadran proportioner tactile (0–5) : Simulez les vannes de dosage SH, eau et surfactant avec des crans haptiques et des affichages en direct.
+• Calculs de réservoir de lot et injecteur downstream : Calculez les gallons exacts de SH et d'eau pour les réservoirs ou les injecteurs 10:1, 15:1 et 20:1.
+• Estimateur de surface et devis : Estimez les pieds carrés effectifs avec des multiplicateurs de pente, des marges brutes et des forfaits Bon / Mieux / Optimal.
+• Widget d'écran d'accueil Glance : Épinglez votre rapport d'équipement actif directement sur votre écran d'accueil.
+
+SUITE SOFTMIX PRO
+• Conseiller IA taches et substrats : Inspectez les algues par rapport à la rouille avec le sélecteur de photos et appliquez des plages de SH sûres au cadran.
+• Propositions professionnelles en PDF : Générez des devis propres avec l'en-tête de votre entreprise.
+• Synchronisation cloud pour les équipes : Connexion Google optionnelle pour synchroniser équipements et devis entre appareils.
+
+CONFIDENTIALITÉ
+• Zéro permission sensible requise. Base de données Room locale et privée.

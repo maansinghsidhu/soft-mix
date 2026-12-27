@@ -1,0 +1,5 @@
+Rilis awal 1.0.0 SoftMix:
+- Dial proporsioner dua cincin & kalkulator SH% injektor hilir
+- Tumpukan penawaran area & linear dengan pengali kemiringan
+- Widget layar beranda Jetpack Glance
+- Pro: Penasihat noda AI Gemini & penawaran PDF bermerek

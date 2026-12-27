@@ -1,0 +1,17 @@
+SoftMix es un instrumento de campo de alta contraste y legible a la luz del sol, diseñado específicamente para contratistas de lavado a presión y lavado suave.
+
+Deje de adivinar las matemáticas de dilución de hipoclorito de sodio (SH) en la entrada del cliente. Dosifique con precisión el % de SH, el flujo de agua y el surfactante con controles táctiles para guantes: 100% sin conexión, sin inicio de sesión obligatorio y sin anuncios.
+
+HERRAMIENTAS PRINCIPALES GRATUITAS
+• Dial proportioner táctil (0–5): Simula válvulas de medición de SH, agua y surfactante con clics hápticos y lecturas instantáneas.
+• Matemáticas de tanque de lote e inyector downstream: Calcule galones exactos de SH y agua para tanques o inyectores 10:1, 15:1 y 20:1.
+• Presupuestos de áreas y superficies: Estime pies cuadrados efectivos con multiplicadores de pendiente, márgenes brutos y paquetes Bueno/Mejor/Óptimo.
+• Widget de pantalla de inicio Glance: Fije su proporción de equipo activa directamente en su pantalla de inicio.
+
+SUITE SOFTMIX PRO
+• Asesor IA de manchas y sustratos: Inspeccione algas frente a óxido con el selector de fotos y aplique rangos seguros de SH al dial.
+• Propuestas profesionales en PDF: Genere presupuestos limpios con el membrete de su empresa.
+• Sincronización en la nube para equipos: Inicio de sesión opcional con Google para sincronizar equipos y presupuestos.
+
+PRIVACIDAD
+• Cero permisos en tiempo de ejecución innecesarios. Base de datos Room local y privada.

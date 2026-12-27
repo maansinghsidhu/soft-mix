@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SoftMix</string>
+    <string name="app_tagline">Proportioner &amp; Wash Bid Deck</string>
+    <string name="widget_name">SoftMix Rig Ratio</string>
+    <string name="widget_description">Live soft-wash proportioner dial and SH mix ratio card</string>
+    <string name="widget_tap_to_dial">Tap to adjust dial</string>
+    <string name="shortcut_dial_short">Mix Dial</string>
+    <string name="shortcut_dial_long">Open Proportioner Mix Dial</string>
+    <string name="shortcut_bid_short">Area Quote</string>
+    <string name="shortcut_bid_long">Open Surface Bid Estimator</string>
+
+    <!-- Navigation & Header -->
+    <string name="nav_dial">Dial Deck</string>
+    <string name="nav_bid">Bid Stack</string>
+    <string name="nav_rigs">Rig Garage</string>
+    <string name="nav_ai_sync">Advisor</string>
+    <string name="action_pro_badge">PRO</string>
+    <string name="action_upgrade_badge">GO PRO</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_pro_paywall">Open SoftMix Pro options</string>
+
+    <!-- Surface Types -->
+    <string name="surface_vinyl">Vinyl Siding</string>
+    <string name="surface_stucco">Stucco / EIFS</string>
+    <string name="surface_roof">Shingle Roof</string>
+    <string name="surface_concrete">Concrete</string>
+    <string name="surface_wood">Wood Deck</string>
+    <string name="surface_brick">Brick &amp; Stone</string>
+
+    <!-- Delivery Modes & Downstream -->
+    <string name="mode_proportioner">Dial 0–5</string>
+    <string name="mode_batch_tank">Batch Tank</string>
+    <string name="mode_downstream">Downstream</string>
+    <string name="label_source_sh" formatted="false">Source SH %</string>
+    <string name="label_sh_valve">SH Valve (0–5)</string>
+    <string name="label_water_valve">Water Valve</string>
+    <string name="label_surfactant_oz">Surfactant (oz/gal)</string>
+    <string name="label_tank_gal">Tank Size (gal)</string>
+    <string name="label_target_sh" formatted="false">Target SH %</string>
+    <string name="label_injector_ratio">Injector Ratio</string>
+    <string name="label_pump_gpm">Pump Flow (GPM)</string>
+
+    <!-- Dial Readouts & Safety -->
+    <string name="readout_output_sh">LIVE OUTPUT SH</string>
+    <string name="readout_sh_gallons">SH Chemical</string>
+    <string name="readout_water_gallons">Fresh Water</string>
+    <string name="readout_surf_ounces">Surfactant</string>
+    <string name="readout_chem_cost">Chem Cost</string>
+    <string name="readout_recommended_dial">Suggested SH Dial: %1$s</string>
+    <string name="safety_optimal">Safe optimal strength for %1$s</string>
+    <string name="safety_under">Below recommended strength — increase SH or dial</string>
+    <string name="safety_high">High SH warning — test hidden spot and pre-wet foliage</string>
+    <string name="safety_downstream_cap">Injector capped at %1$s%% SH — switch to Batch or Dial for roof strength</string>
+    <string name="btn_apply_recommended_dial">Snap to Safe Dial</string>
+    <string name="btn_save_rig_preset">Save &amp; Pin Rig</string>
+    <string name="btn_send_to_bid">Quote This Mix</string>
+
+    <!-- Area & Surface Bid Card Stack -->
+    <string name="bid_card_dimensions">Surface Dimensions &amp; Pitch</string>
+    <string name="bid_card_chemicals">Chemical &amp; Margin Telemetry</string>
+    <string name="bid_card_packages">Good / Better / Best Bid Stack</string>
+    <string name="label_client_name">Client or Property Label</string>
+    <string name="hint_client_name">e.g. Oakridge Driveway</string>
+    <string name="label_length_ft">Length (ft)</string>
+    <string name="label_width_ft">Width (ft)</string>
+    <string name="label_direct_sqft">Direct Sq Ft</string>
+    <string name="toggle_direct_sqft">Enter Total Sq Ft</string>
+    <string name="label_linear_ft">Curb / Sidewalk Linear ft</string>
+    <string name="label_pitch_multiplier">Pitch / Elevation</string>
+    <string name="label_rate_sqft">Rate ($ / sq ft)</string>
+    <string name="label_min_charge">Minimum Charge ($)</string>
+    <string name="metric_effective_sqft">Effective Sq Ft</string>
+    <string name="metric_mix_gallons">Total Mix</string>
+    <string name="metric_gross_margin">Gross Margin</string>
+    <string name="tier_good">Good · Standard Wash</string>
+    <string name="tier_better">Better · Post-Treat &amp; Glass</string>
+    <string name="tier_best">Best · Spot Rust &amp; Seal Prep</string>
+    <string name="btn_save_quote">Save Quote</string>
+    <string name="btn_share_sms">Share SMS</string>
+    <string name="btn_export_csv">Export CSV</string>
+    <string name="btn_export_pdf">Pro PDF Quote</string>
+    <string name="section_saved_quotes">Saved Field Quotes</string>
+    <string name="empty_quotes_title">No Saved Quotes Yet</string>
+    <string name="empty_quotes_body">Configure surface dimensions above and tap Save Quote to log client margins.</string>
+
+    <!-- Rig Garage & Margin Ledger -->
+    <string name="section_rig_presets">Saved Rig &amp; Injector Presets</string>
+    <string name="section_margin_ledger">Seasonal Chemical &amp; Margin Ledger</string>
+    <string name="ledger_total_revenue">Quoted Total</string>
+    <string name="ledger_total_chem">Chem Spend</string>
+    <string name="ledger_avg_margin">Avg Margin</string>
+    <string name="btn_pin_widget">Pin to Widget</string>
+    <string name="badge_widget_pinned">Widget Pinned</string>
+    <string name="btn_load_preset">Load to Dial</string>
+    <string name="btn_export_json">Export JSON Backup</string>
+    <string name="btn_import_json">Import JSON Backup</string>
+    <string name="empty_rigs_title">No Saved Rig Presets</string>
+    <string name="empty_rigs_body">Tune your proportioner or injector on the Dial Deck and save it for one-tap driveway recall.</string>
+    <string name="dialog_save_preset_title">Save Proportioner Rig Preset</string>
+    <string name="label_preset_name">Rig / Nozzle Name</string>
+    <string name="hint_preset_name">e.g. 5.5 GPM Vinyl 10:1</string>
+    <string name="dialog_confirm_delete_title">Delete Saved Record?</string>
+    <string name="dialog_confirm_delete_body">Remove %1$s permanently from local storage?</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- AI Stain & Substrate Advisor + Cloud Sync -->
+    <string name="advisor_header">AI Stain &amp; Substrate Safety Advisor</string>
+    <string name="advisor_subtitle">Zero-permission Photo Picker inspects organic algae vs rust/oxidation and flags delicate surfaces.</string>
+    <string name="btn_pick_photo">Pick Exterior Photo</string>
+    <string name="btn_sample_analysis">Run Field Sample Check</string>
+    <string name="badge_live_gemini">Live Gemini 2.5 Flash</string>
+    <string name="badge_offline_preview">Offline Heuristic Preview</string>
+    <string name="label_stain_category">Stain Classification</string>
+    <string name="label_detected_substrate">Detected Substrate</string>
+    <string name="label_safe_sh_range">Safe SH Range</string>
+    <string name="label_delicate_flags">Delicate Surface Flags</string>
+    <string name="label_prep_checklist">Surfactant &amp; Pre-Wet Checklist</string>
+    <string name="btn_apply_ai_sh">Apply %1$s%% SH to Dial</string>
+    <string name="sync_header">Multi-Device Crew Cloud Sync</string>
+    <string name="sync_subtitle">Optional Google sign-in syncs rigs, quotes, and AI checks across estimator phone and truck tablet.</string>
+    <string name="btn_google_signin">Sign in with Google</string>
+    <string name="btn_sync_now">Sync Records Now</string>
+    <string name="btn_sign_out">Sign Out</string>
+    <string name="sync_signed_in_as">Signed in: %1$s</string>
+    <string name="sync_offline_notice">Offline-first mode active. Cloud sync activates automatically when signed in.</string>
+
+    <!-- Paywall & Settings -->
+    <string name="paywall_title">SoftMix Pro Field Suite</string>
+    <string name="paywall_subtitle">Unlock Gemini photo stain inspection, branded Good/Better/Best PDF quotes, and crew cloud sync.</string>
+    <string name="plan_monthly_title">Monthly Pro</string>
+    <string name="plan_yearly_title">Annual Pro · Best Value</string>
+    <string name="plan_lifetime_title">Lifetime Rig Unlock</string>
+    <string name="btn_subscribe_plan">Select Plan</string>
+    <string name="btn_restore_purchases">Restore Purchases</string>
+    <string name="paywall_pending_notice">Purchase pending confirmation in Google Play.</string>
+    <string name="paywall_active_notice">SoftMix Pro is active on this device.</string>
+    <string name="label_debug_pro_preview">Debug Pro Preview (Offline QA)</string>
+    <string name="settings_title">Field Console Settings</string>
+    <string name="settings_theme">Display Polarity</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Sunlight</string>
+    <string name="theme_dark">Night</string>
+    <string name="settings_dynamic_color">Material You Dynamic Color</string>
+    <string name="settings_chem_costs">Default Chemical Costs</string>
+    <string name="label_sh_cost_gal">SH Price ($ / gal)</string>
+    <string name="label_surf_cost_gal">Surfactant ($ / gal)</string>
+    <string name="settings_company_profile">Branded Quote Header</string>
+    <string name="label_company_name">Company Name</string>
+    <string name="label_company_phone">Dispatch Phone</string>
+    <string name="btn_privacy_policy">Privacy Policy</string>
+    <string name="pro_gate_hint">Pro feature — tap to unlock or preview in Settings</string>
+</resources>
