@@ -1,0 +1,13 @@
+SoftMix è uno strumento di campo ad alto contrasto progettato specificamente per gli operatori di lavaggio a pressione. Calcola con precisione diluizioni di ipoclorito di sodio (SH), flussi d'acqua e dosaggi di tensioattivi offline al 100%.
+
+STRUMENTI PRINCIPALI:
+• Quadrante Proporzionatore Tattile (0–5): Simula le valvole di miscelazione con scatti tattili e letture in tempo reale.
+• Serbatoio Batch e Injektor: Calcoli esatti per iniettori 10:1, 15:1 e 20:1 con avvisi automatici di sicurezza.
+• Profili di Sicurezza: Limiti SH preimpostati per vinile, stucco, tetti, calcestruzzo, legno e mattoni.
+• Preventivi Area & Lineari: Calcola piedi quadrati effettivi con moltiplicatori di pendenza, costi chimici e pacchetti Buono / Meglio / Top.
+• Widget Glance: Fissa il rapporto di miscela attivo direttamente sulla schermata iniziale.
+
+SOFTMIX PRO FIELD SUITE:
+• Consulente IA per Macchie: Classifica alghe e ruggine tramite Gemini 2.5 Flash.
+• Preventivi PDF Personalizzati: Genera proposte commerciali con intestazione aziendale.
+• Sync Cloud Squadra: Sincronizzazione opzionale tramite Google tra telefono e tablet.

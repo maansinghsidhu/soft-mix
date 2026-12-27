@@ -1,0 +1,13 @@
+SoftMix, basınçlı yıkama ve dış cephe temizlik profesyonelleri için geliştirilmiş güneş ışığında okunabilir saha aracıdır. İnternet gerektirmeden tam orantı, su akışı ve sodyum hipoklorit (SH) dozajını hesaplayın.
+
+TEMEL ÖZELLİKLER:
+• Dokunsal Orantı Kadranı (0–5): SH, su ve yüzey aktif madde vanalarını haptik tık sesleriyle simüle edin.
+• Parti Tankı & Enjektör Matematigi: 10:1, 15:1 ve 20:1 hat üstü enjektörler için kusursuz galon hesaplama ve güvenlik uyarıları.
+• Yüzey Güvenlik Ön Ayarları: Vinil, sıva, çatı, beton, ahşap ve tuğla için kalibre edilmiş SH aralıkları.
+• Alan ve Doğrusal Teklif Modülü: Eğim çarpanları (1.00x–1.55x), kimyasal maliyeti, brüt marj ve İyi/Daha İyi/En İyi teklif paketleri.
+• Jetpack Glance Ana Ekran Widget'ı: Aktif oranınızı doğrudan ana ekrana sabitleyin.
+
+SOFTMIX PRO SAHA PAKETİ:
+• Yapay Zeka Leke Danışmanı: Gemini 2.5 Flash ile organik alg vs. pas lekesi analizi ve güvenli SH önerisi.
+• Kurumsal PDF Teklifler: Şirket başlıklı profesyonel ev sahibi teklifleri oluşturun.
+• Bulut Eşitleme: Ekipmanları ve teklifleri tablet ve telefonlar arasında senkronize edin.

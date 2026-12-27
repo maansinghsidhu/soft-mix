@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SoftMix</string>
+    <string name="app_tagline">Proporsioner &amp; Deck Cuci</string>
+    <string name="widget_name">Rasio Rig SoftMix</string>
+    <string name="widget_description">Dial proporsioner soft-wash langsung &amp; kartu rasio mix SH</string>
+    <string name="widget_tap_to_dial">Ketuk untuk atur dial</string>
+    <string name="shortcut_dial_short">Dial Campuran</string>
+    <string name="shortcut_dial_long">Buka Dial Campuran Proporsioner</string>
+    <string name="shortcut_bid_short">Kutipan Area</string>
+    <string name="shortcut_bid_long">Buka Estimator Penawaran Permukaan</string>
+
+    <!-- Navigation & Header -->
+    <string name="nav_dial">Dek Dial</string>
+    <string name="nav_bid">Tumpukan Penawaran</string>
+    <string name="nav_rigs">Garasi Rig</string>
+    <string name="nav_ai_sync">Penasihat</string>
+    <string name="action_pro_badge">PRO</string>
+    <string name="action_upgrade_badge">JADI PRO</string>
+    <string name="cd_settings">Buka pengaturan</string>
+    <string name="cd_pro_paywall">Buka opsi SoftMix Pro</string>
+
+    <!-- Surface Types -->
+    <string name="surface_vinyl">Siding Vinil</string>
+    <string name="surface_stucco">Stuko / EIFS</string>
+    <string name="surface_roof">Atap Sirap</string>
+    <string name="surface_concrete">Beton</string>
+    <string name="surface_wood">Dek Kayu</string>
+    <string name="surface_brick">Bata &amp; Batu</string>
+
+    <!-- Delivery Modes & Downstream -->
+    <string name="mode_proportioner">Dial 0–5</string>
+    <string name="mode_batch_tank">Tangki Batch</string>
+    <string name="mode_downstream">Hilir (Downstream)</string>
+    <string name="label_source_sh" formatted="false">SH Sumber %</string>
+    <string name="label_sh_valve">Katup SH (0–5)</string>
+    <string name="label_water_valve">Katup Air</string>
+    <string name="label_surfactant_oz">Surfaktan (oz/gal)</string>
+    <string name="label_tank_gal">Ukuran Tangki (gal)</string>
+    <string name="label_target_sh" formatted="false">Target SH %</string>
+    <string name="label_injector_ratio">Rasio Injektor</string>
+    <string name="label_pump_gpm">Aliran Pompa (GPM)</string>
+
+    <!-- Dial Readouts & Safety -->
+    <string name="readout_output_sh">OUTPUT SH LANGSUNG</string>
+    <string name="readout_sh_gallons">Bahan Kimia SH</string>
+    <string name="readout_water_gallons">Air Bersih</string>
+    <string name="readout_surf_ounces">Surfaktan</string>
+    <string name="readout_chem_cost">Biaya Kimia</string>
+    <string name="readout_recommended_dial">Saran Dial SH: %1$s</string>
+    <string name="safety_optimal">Kekuatan optimal yang aman untuk %1$s</string>
+    <string name="safety_under">Di bawah kekuatan yang disarankan — tingkatkan SH atau dial</string>
+    <string name="safety_high">Peringatan SH Tinggi — uji area tersembunyi dan basahi tanaman</string>
+    <string name="safety_downstream_cap">Injektor dibatasi pada %1$s%% SH — beralih ke Batch atau Dial untuk kekuatan atap</string>
+    <string name="btn_apply_recommended_dial">Pasang ke Dial Aman</string>
+    <string name="btn_save_rig_preset">Simpan &amp; Pin Rig</string>
+    <string name="btn_send_to_bid">Kutip Campuran Ini</string>
+
+    <!-- Area & Surface Bid Card Stack -->
+    <string name="bid_card_dimensions">Dimensi &amp; Kemiringan Permukaan</string>
+    <string name="bid_card_chemicals">Telemetri Kimia &amp; Margin</string>
+    <string name="bid_card_packages">Tumpukan Penawaran Baik / Lebih Baik / Terbaik</string>
+    <string name="label_client_name">Nama Klien atau Properti</string>
+    <string name="hint_client_name">cth. Jalan Masuk Oakridge</string>
+    <string name="label_length_ft">Panjang (ft)</string>
+    <string name="label_width_ft">Lebar (ft)</string>
+    <string name="label_direct_sqft">Sq Ft Langsung</string>
+    <string name="toggle_direct_sqft">Masukkan Total Sq Ft</string>
+    <string name="label_linear_ft">Linear ft Trotoar / Jalan</string>
+    <string name="label_pitch_multiplier">Kemiringan / Elevasi</string>
+    <string name="label_rate_sqft">Tarif ($ / sq ft)</string>
+    <string name="label_min_charge">Biaya Minimum ($)</string>
+    <string name="metric_effective_sqft">Sq Ft Efektif</string>
+    <string name="metric_mix_gallons">Total Campuran</string>
+    <string name="metric_gross_margin">Margin Kotor</string>
+    <string name="tier_good">Baik · Cuci Standar</string>
+    <string name="tier_better">Lebih Baik · Perawatan Lanjutan &amp; Kaca</string>
+    <string name="tier_best">Terbaik · Noda Karat &amp; Persiapan Segel</string>
+    <string name="btn_save_quote">Simpan Penawaran</string>
+    <string name="btn_share_sms">Bagikan SMS</string>
+    <string name="btn_export_csv">Ekspor CSV</string>
+    <string name="btn_export_pdf">Penawaran PDF Pro</string>
+    <string name="section_saved_quotes">Penawaran Lapangan Tersimpan</string>
+    <string name="empty_quotes_title">Belum Ada Penawaran Tersimpan</string>
+    <string name="empty_quotes_body">Konfigurasikan dimensi permukaan di atas dan ketuk Simpan Penawaran untuk mencatat margin klien.</string>
+
+    <!-- Rig Garage & Margin Ledger -->
+    <string name="section_rig_presets">Preset Rig &amp; Injektor Tersimpan</string>
+    <string name="section_margin_ledger">Buku Besar Kimia &amp; Margin Musiman</string>
+    <string name="ledger_total_revenue">Total Dikutip</string>
+    <string name="ledger_total_chem">Pengeluaran Kimia</string>
+    <string name="ledger_avg_margin">Margin Rata-rata</string>
+    <string name="btn_pin_widget">Pin ke Widget</string>
+    <string name="badge_widget_pinned">Widget Dipin</string>
+    <string name="btn_load_preset">Muat ke Dial</string>
+    <string name="btn_export_json">Ekspor Cadangan JSON</string>
+    <string name="btn_import_json">Impor Cadangan JSON</string>
+    <string name="empty_rigs_title">Tidak Ada Preset Rig Tersimpan</string>
+    <string name="empty_rigs_body">Sesuaikan proporsioner atau injektor Anda di Dek Dial dan simpan untuk pemanggilan cepat.</string>
+    <string name="dialog_save_preset_title">Simpan Preset Rig Proporsioner</string>
+    <string name="label_preset_name">Nama Rig / Nozel</string>
+    <string name="hint_preset_name">cth. 5.5 GPM Vinil 10:1</string>
+    <string name="dialog_confirm_delete_title">Hapus Catatan Tersimpan?</string>
+    <string name="dialog_confirm_delete_body">Hapus %1$s secara permanen dari penyimpanan lokal?</string>
+    <string name="action_confirm">Konfirmasi</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_delete">Hapus</string>
+
+    <!-- AI Stain & Substrate Advisor + Cloud Sync -->
+    <string name="advisor_header">Penasihat Keamanan Noda &amp; Substrat AI</string>
+    <string name="advisor_subtitle">Pemilih foto tanpa izin memeriksa alga organik vs karat/oksidasi dan menandai permukaan halus.</string>
+    <string name="btn_pick_photo">Pilih Foto Eksterior</string>
+    <string name="btn_sample_analysis">Jalankan Cek Sampel Lapangan</string>
+    <string name="badge_live_gemini">Gemini 2.5 Flash Langsung</string>
+    <string name="badge_offline_preview">Pratinjau Heuristik Offline</string>
+    <string name="label_stain_category">Klasifikasi Noda</string>
+    <string name="label_detected_substrate">Substrat Terdeteksi</string>
+    <string name="label_safe_sh_range">Rentang SH Aman</string>
+    <string name="label_delicate_flags">Tanda Permukaan Halus</string>
+    <string name="label_prep_checklist">Daftar Periksa Surfaktan &amp; Pembasahan</string>
+    <string name="btn_apply_ai_sh">Terapkan %1$s%% SH ke Dial</string>
+    <string name="sync_header">Sinkronisasi Cloud Kru Multi-Perangkat</string>
+    <string name="sync_subtitle">Masuk Google opsional menyinkronkan rig, penawaran, dan cek AI di ponsel estimator dan tablet truk.</string>
+    <string name="btn_google_signin">Masuk dengan Google</string>
+    <string name="btn_sync_now">Sinkronkan Rekor Sekarang</string>
+    <string name="btn_sign_out">Keluar</string>
+    <string name="sync_signed_in_as">Masuk sebagai: %1$s</string>
+    <string name="sync_offline_notice">Mode offline-first aktif. Sinkronisasi cloud aktif otomatis saat masuk.</string>
+
+    <!-- Paywall & Settings -->
+    <string name="paywall_title">Suite Lapangan SoftMix Pro</string>
+    <string name="paywall_subtitle">Buka inspeksi noda foto Gemini, penawaran PDF Baik/Lebih Baik/Terbaik bermerek, dan sinkronisasi cloud.</string>
+    <string name="plan_monthly_title">Pro Bulanan</string>
+    <string name="plan_yearly_title">Pro Tahunan · Nilai Terbaik</string>
+    <string name="plan_lifetime_title">Buka Kunci Rig Seumur Hidup</string>
+    <string name="btn_subscribe_plan">Pilih Paket</string>
+    <string name="btn_restore_purchases">Pulihkan Pembelian</string>
+    <string name="paywall_pending_notice">Pembelian tertunda konfirmasi di Google Play.</string>
+    <string name="paywall_active_notice">SoftMix Pro aktif di perangkat ini.</string>
+    <string name="label_debug_pro_preview">Pratinjau Pro Debug (QA Offline)</string>
+    <string name="settings_title">Pengaturan Konsol Lapangan</string>
+    <string name="settings_theme">Polaritas Tampilan</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Cahaya Matahari</string>
+    <string name="theme_dark">Malam</string>
+    <string name="settings_dynamic_color">Warna Dinamis Material You</string>
+    <string name="settings_chem_costs">Biaya Kimia Default</string>
+    <string name="label_sh_cost_gal">Harga SH ($ / gal)</string>
+    <string name="label_surf_cost_gal">Surfaktan ($ / gal)</string>
+    <string name="settings_company_profile">Header Penawaran Bermerek</string>
+    <string name="label_company_name">Nama Perusahaan</string>
+    <string name="label_company_phone">Telepon Pengiriman</string>
+    <string name="btn_privacy_policy">Kebijakan Privasi</string>
+    <string name="pro_gate_hint">Fitur Pro — ketuk untuk membuka atau pratinjau di Pengaturan</string>
+</resources>

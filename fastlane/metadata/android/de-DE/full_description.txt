@@ -1,0 +1,13 @@
+SoftMix ist ein kontrastreiches, bei Sonnenlicht gut lesbares Feldinstrument für Reinigungsunternehmer. Berechnen Sie exakte Natriumhypochlorit (SH)-Verhältnisse, Durchflussmengen und Tensiddosierungen ohne Internetverbindung und ohne Werbung.
+
+HAUPTFUNKTIONEN (OFFLINE):
+• Taktiler Dual-Ring-Proportioner (0–5): Simuliert SH-, Wasser- und Tensid-Ventile mit haptischen Rastpunkten.
+• Chargen-Tank & Injektoren: Präzise Gallonen-Berechnung für 10:1, 15:1 und 20:1 Injektoren mit Überlastungswarnungen.
+• Oberflächen-Sicherheit: Voreingestellte SH-Grenzwerte für Vinyl, Putz, Dächer, Beton, Holz und Ziegel.
+• Flächen- & Längen-Kalkulator: Berechnet effektive Quadratmeter mit Neigungsfaktoren (1.00x–1.55x), Chemiekosten, Marge und Gut/Besser/Best-Angeboten.
+• Jetpack Glance Widget: Heften Sie Ihre aktive Mischung direkt an den Startbildschirm.
+
+SOFTMIX PRO FIELD SUITE:
+• KI-Fleckenberater: Klassifiziert Algen vs. Rost und prüft empfindliche Untergründe via Gemini 2.5 Flash.
+• Branded PDF-Angebote: Erstellen Sie professionelle Angebote mit Ihrem Firmenkopf.
+• Cloud-Synchronisierung: Optionale Google-Anmeldung für den Abgleich zwischen Telefon und Tablet.

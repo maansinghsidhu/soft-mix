@@ -1,0 +1,5 @@
+Versão inicial 1.0.0 do SoftMix:
+- Seletor proportioner tátil 0-5 e calculadora SH para tanques e injetores downstream
+- Estimador de orçamentos de áreas e superfícies com pacotes Bom/Melhor/Ótimo
+- Widget Jetpack Glance para tela inicial
+- Pro: Consultor de IA de manchas com Gemini 2.5 Flash, propostas PDF e sync na nuvem

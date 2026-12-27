@@ -1,0 +1,5 @@
+Version initiale 1.0.0 de SoftMix :
+- Cadran proportioner tactile 0-5 et calculateur SH pour réservoirs et injecteurs downstream
+- Estimateur de devis de surface avec forfaits Bon / Mieux / Optimal
+- Widget d'écran d'accueil Jetpack Glance
+- Pro : Conseiller IA de taches avec Gemini 2.5 Flash, propositions PDF et synchro cloud

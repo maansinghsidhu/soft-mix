@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SoftMix</string>
+    <string name="app_tagline">प्रोपोरशनेर और वॉश बिड डेक</string>
+    <string name="widget_name">SoftMix रिग अनुपात</string>
+    <string name="widget_description">लाइव सॉफ्ट-वॉश प्रोपोरशनेर डायल और SH मिक्स अनुपात कार्ड</string>
+    <string name="widget_tap_to_dial">डायल समायोजित करने के लिए टैप करें</string>
+    <string name="shortcut_dial_short">मिक्स डायल</string>
+    <string name="shortcut_dial_long">प्रोपोरशनेर मिक्स डायल खोलें</string>
+    <string name="shortcut_bid_short">क्षेत्रकोट</string>
+    <string name="shortcut_bid_long">सतह बोली अनुमानक खोलें</string>
+
+    <!-- Navigation & Header -->
+    <string name="nav_dial">डायल डेक</string>
+    <string name="nav_bid">बिड स्टैक</string>
+    <string name="nav_rigs">रिग गैराज</string>
+    <string name="nav_ai_sync">सलाहकार</string>
+    <string name="action_pro_badge">प्रो</string>
+    <string name="action_upgrade_badge">प्रो लें</string>
+    <string name="cd_settings">सेटिंग्स खोलें</string>
+    <string name="cd_pro_paywall">SoftMix प्रो विकल्प खोलें</string>
+
+    <!-- Surface Types -->
+    <string name="surface_vinyl">विनाइल साइडिंग</string>
+    <string name="surface_stucco">स्टucco / EIFS</string>
+    <string name="surface_roof">शिंगल छत</string>
+    <string name="surface_concrete">कंक्रीट</string>
+    <string name="surface_wood">लकड़ी का डेक</string>
+    <string name="surface_brick">ईंट और पत्थर</string>
+
+    <!-- Delivery Modes & Downstream -->
+    <string name="mode_proportioner">डायल 0–5</string>
+    <string name="mode_batch_tank">बैच टैंक</string>
+    <string name="mode_downstream">डाउनस्ट्रीम</string>
+    <string name="label_source_sh" formatted="false">स्रोत SH %</string>
+    <string name="label_sh_valve">SH वाल्व (0–5)</string>
+    <string name="label_water_valve">पानी का वाल्व</string>
+    <string name="label_surfactant_oz">सर्फेक्टेंट (oz/gal)</string>
+    <string name="label_tank_gal">टैंक का आकार (gal)</string>
+    <string name="label_target_sh" formatted="false">लक्ष्य SH %</string>
+    <string name="label_injector_ratio">इंजेक्टर अनुपात</string>
+    <string name="label_pump_gpm">पंप प्रवाह (GPM)</string>
+
+    <!-- Dial Readouts & Safety -->
+    <string name="readout_output_sh">लाइव आउटपुट SH</string>
+    <string name="readout_sh_gallons">SH केमिकल</string>
+    <string name="readout_water_gallons">ताजा पानी</string>
+    <string name="readout_surf_ounces">सर्फेक्टेंट</string>
+    <string name="readout_chem_cost">केमिकल लागत</string>
+    <string name="readout_recommended_dial">सुझाया गया SH डायल: %1$s</string>
+    <string name="safety_optimal">%1$s के लिए सुरक्षित इष्टतम ताकत</string>
+    <string name="safety_under">अनुशंसित ताकत से नीचे — SH या डायल बढ़ाएं</string>
+    <string name="safety_high">उच्च SH चेतावनी — छिपे हुए स्थान पर परीक्षण करें और वनस्पति को पहले से गीला करें</string>
+    <string name="safety_downstream_cap">इंजेक्टर %1$s%% SH पर सीमित — छत की ताकत के लिए बैच या डायल पर स्विच करें</string>
+    <string name="btn_apply_recommended_dial">सुरक्षित डायल पर स्नैप करें</string>
+    <string name="btn_save_rig_preset">रिग सहेजें और पिन करें</string>
+    <string name="btn_send_to_bid">इस मिक्स का उद्धरण दें</string>
+
+    <!-- Area & Surface Bid Card Stack -->
+    <string name="bid_card_dimensions">सतह के आयाम और पिच</string>
+    <string name="bid_card_chemicals">केमिकल और मार्जिन टेलीमेट्री</string>
+    <string name="bid_card_packages">अच्छा / बेहतर / सर्वश्रेष्ठ बिड स्टैक</string>
+    <string name="label_client_name">क्लाइंट या संपत्ति का नाम</string>
+    <string name="hint_client_name">जैसे ओकरिज ड्राइववे</string>
+    <string name="label_length_ft">लंबाई (ft)</string>
+    <string name="label_width_ft">चौड़ाई (ft)</string>
+    <string name="label_direct_sqft">प्रत्यक्ष वर्ग फीट</string>
+    <string name="toggle_direct_sqft">कुल वर्ग फीट दर्ज करें</string>
+    <string name="label_linear_ft">कर्ब / वॉकवे रैखिक फीट</string>
+    <string name="label_pitch_multiplier">पिच / ऊंचाई</string>
+    <string name="label_rate_sqft">दर ($ / वर्ग फीट)</string>
+    <string name="label_min_charge">न्यूनतम शुल्क ($)</string>
+    <string name="metric_effective_sqft">प्रभावी वर्ग फीट</string>
+    <string name="metric_mix_gallons">कुल मिक्स</string>
+    <string name="metric_gross_margin">सकल मार्जिन</string>
+    <string name="tier_good">अच्छा · मानक वॉश</string>
+    <string name="tier_better">बेहतर · पोस्ट-ट्रीट और ग्लास</string>
+    <string name="tier_best">सर्वश्रेष्ठ · स्पॉट जंग और सील की तैयारी</string>
+    <string name="btn_save_quote">उद्धरण सहेजें</string>
+    <string name="btn_share_sms">SMS साझा करें</string>
+    <string name="btn_export_csv">CSV निर्यात करें</string>
+    <string name="btn_export_pdf">प्रो PDF उद्धरण</string>
+    <string name="section_saved_quotes">सहेजे गए फील्ड उद्धरण</string>
+    <string name="empty_quotes_title">अभी तक कोई उद्धरण सहेजा नहीं गया</string>
+    <string name="empty_quotes_body">ऊपर सतह के आयाम कॉन्फ़िगर करें और क्लाइंट मार्जिन लॉग करने के लिए उद्धरण सहेजें पर टैप करें।</string>
+
+    <!-- Rig Garage & Margin Ledger -->
+    <string name="section_rig_presets">सहेजे गए रिग और इंजेक्टर प्रीसेट</string>
+    <string name="section_margin_ledger">मौसमी केमिकल और मार्जिन लेजर</string>
+    <string name="ledger_total_revenue">उद्धृत कुल</string>
+    <string name="ledger_total_chem">केमिकल खर्च</string>
+    <string name="ledger_avg_margin">औसत मार्जिन</string>
+    <string name="btn_pin_widget">विजेट पर पिन करें</string>
+    <string name="badge_widget_pinned">विजेट पिन किया गया</string>
+    <string name="btn_load_preset">डायल पर लोड करें</string>
+    <string name="btn_export_json">JSON बैकअप निर्यात करें</string>
+    <string name="btn_import_json">JSON बैकअप आयात करें</string>
+    <string name="empty_rigs_title">कोई सहेजा हुआ रिग प्रीसेट नहीं</string>
+    <string name="empty_rigs_body">डायल डेक पर अपने प्रोपोरशनेर या इंजेक्टर को ट्यून करें और एक-टैप ड्राइववे रीकॉール के लिए इसे सहेजें।</string>
+    <string name="dialog_save_preset_title">प्रोपोरशनेर रिग प्रीसेट सहेजें</string>
+    <string name="label_preset_name">रिग / नोजल का नाम</string>
+    <string name="hint_preset_name">जैसे 5.5 GPM विनाइल 10:1</string>
+    <string name="dialog_confirm_delete_title">सहेजा गया रिकॉर्ड हटाएं?</string>
+    <string name="dialog_confirm_delete_body">स्थानीय स्टोरेज से %1$s को स्थायी रूप से हटाएं?</string>
+    <string name="action_confirm">पुष्टि करें</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_save">सहेजें</string>
+    <string name="action_delete">हटाएं</string>
+
+    <!-- AI Stain & Substrate Advisor + Cloud Sync -->
+    <string name="advisor_header">AI दाग और सब्सट्रेट सुरक्षा सलाहकार</string>
+    <string name="advisor_subtitle">शून्य-अनुमति फोटो पिकर जैविक शैवाल बनाम जंग/ऑक्सीकरण का निरीक्षण करता है और नाजुक सतहों को चिह्नित करता है।</string>
+    <string name="btn_pick_photo">बाहरी फोटो चुनें</string>
+    <string name="btn_sample_analysis">फील्ड सैंपल चेक चलाएं</string>
+    <string name="badge_live_gemini">लाइव जेमिनी 2.5 फ्लैश</string>
+    <string name="badge_offline_preview">ऑफ़लाइन अनुमानी पूर्वावलोकन</string>
+    <string name="label_stain_category">दाग वर्गीकरण</string>
+    <string name="label_detected_substrate">पता लगाया गया सब्सट्रेट</string>
+    <string name="label_safe_sh_range">सुरक्षित SH रेंज</string>
+    <string name="label_delicate_flags">नाजुक सतह झंडे</string>
+    <string name="label_prep_checklist">सर्फेक्टेंट और प्री-वेट चेकलिस्ट</string>
+    <string name="btn_apply_ai_sh">%1$s%% SH डायल पर लागू करें</string>
+    <string name="sync_header">मल्टी-डिफ़ाइस क्रू क्लाउड सिंक</string>
+    <string name="sync_subtitle">वैकल्पिक Google साइन-इन एस्टिमेटर फोन और ट्रक टैबलेट पर रिग, उद्धरण और AI चेक सिंक करता है।</string>
+    <string name="btn_google_signin">Google के साथ साइन इन करें</string>
+    <string name="btn_sync_now">रिकॉर्ड अभी सिंक करें</string>
+    <string name="btn_sign_out">साइन आउट</string>
+    <string name="sync_signed_in_as">साइन इन किया गया: %1$s</string>
+    <string name="sync_offline_notice">ऑफ़लाइन-प्रथम मोड सक्रिय। साइन इन होने पर क्लाउड सिंक स्वचालित रूप से सक्रिय हो जाता है।</string>
+
+    <!-- Paywall & Settings -->
+    <string name="paywall_title">SoftMix प्रो फील्ड सूट</string>
+    <string name="paywall_subtitle">जेमिनी फोटो दाग निरीक्षण, ब्रांडेड अच्छा/बेहतर/सर्वश्रेष्ठ PDF उद्धरण, और क्रू क्लाउड सिंक अनलॉक करें।</string>
+    <string name="plan_monthly_title">मासिक प्रो</string>
+    <string name="plan_yearly_title">वार्षिक प्रो · सर्वोत्तम मूल्य</string>
+    <string name="plan_lifetime_title">आजीवन रिग अनलॉक</string>
+    <string name="btn_subscribe_plan">प्लान चुनें</string>
+    <string name="btn_restore_purchases">खरीदारी पुनर्स्थापित करें</string>
+    <string name="paywall_pending_notice">Google Play में खरीदारी की पुष्टि लंबित है।</string>
+    <string name="paywall_active_notice">SoftMix प्रो इस डिवाइस पर सक्रिय है।</string>
+    <string name="label_debug_pro_preview">डिबग प्रो पूर्वावलोकन (ऑफ़लाइन QA)</string>
+    <string name="settings_title">फील्ड कंसोल सेटिंग्स</string>
+    <string name="settings_theme">डिस्प्ले पोलैरिटी</string>
+    <string name="theme_system">सिस्टम</string>
+    <string name="theme_light">सनलाइट</string>
+    <string name="theme_dark">नाइट</string>
+    <string name="settings_dynamic_color">मटेरियल यू डायनेमिक कलर</string>
+    <string name="settings_chem_costs">डिफ़ॉल्ट केमिकल लागत</string>
+    <string name="label_sh_cost_gal">SH मूल्य ($ / gal)</string>
+    <string name="label_surf_cost_gal">सर्फेक्टेंट ($ / gal)</string>
+    <string name="settings_company_profile">ब्रांडेड उद्धरण हेडर</string>
+    <string name="label_company_name">कंपनी का नाम</string>
+    <string name="label_company_phone">डिस्पैच फोन</string>
+    <string name="btn_privacy_policy">गोपनीयता नीति</string>
+    <string name="pro_gate_hint">प्रो सुविधा — सेटिंग्स में अनलॉक या पूर्वावलोकन करने के लिए टैप करें</string>
+</resources>

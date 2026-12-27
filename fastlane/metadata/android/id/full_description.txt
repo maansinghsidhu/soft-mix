@@ -1,0 +1,13 @@
+SoftMix adalah instrumen lapangan berkontras tinggi yang dapat dibaca di bawah sinar matahari, dibangun khusus untuk kontraktor cuci bertekanan dan soft-wash. Hitung pengenceran natrium hipoklorit (SH) di jalan masuk tanpa repot. Putar persentase SH, aliran air, dan takaran surfaktan dengan akurat—100% offline, tanpa wajib login dan tanpa iklan.
+
+FITUR UTAMA:
+• Dial Proporsioner Dua Cincin (0–5): Simulasi katup meteran SH, air, dan surfaktan dengan detent haptik dan pembacaan persentase langsung.
+• Matematika Tangki Batch & Injektor Hilir: Hitung galon SH, air, dan oz surfaktan untuk tangki batch atau injektor 10:1, 15:1, dan 20:1.
+• Preset Keamanan Permukaan: Rentang SH dan cakupan galon bawaan untuk Siding Vinil, Stuko, Atap Sirap, Beton, Dek Kayu, dan Batu Bata.
+• Estimator Penawaran Area & Linear: Hitung sq ft efektif dengan pengali kemiringan, margin kotor %, dan paket Baik/Lebih Baik/Terbaik.
+• Widget Beranda Jetpack Glance: Pin rasio rig aktif langsung ke layar utama Anda.
+
+SUITE LAPANGAN SOFTMIX PRO:
+• Penasihat Keamanan Noda & Substrat AI: Pilih foto eksterior dengan Pemilih Foto Android untuk mengklasifikasikan alga vs karat dan menerapkan rentang SH aman.
+• Proposal PDF Pemilik Rumah Bermerek: Hasilkan proposal cuci bersih dengan header perusahaan Anda.
+• Sinkronisasi Cloud Kru: Masuk Google opsional untuk menyinkronkan rig dan penawaran di seluruh perangkat.

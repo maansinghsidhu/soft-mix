@@ -1,0 +1,5 @@
+Initial 1.0.0 release of SoftMix:
+- Tactile dual-ring proportioner dial (0-5), batch tank, and downstream injector (10:1, 15:1, 20:1) SH% calculator
+- Area & linear bid stack with pitch multipliers and Good/Better/Best packages
+- Jetpack Glance home screen rig ratio widget
+- Pro: Gemini 2.5 Flash photo stain & substrate advisor, branded PDF proposals, and optional crew cloud sync

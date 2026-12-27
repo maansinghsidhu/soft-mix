@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SoftMix</string>
+    <string name="app_tagline">Proporcionador e Deck de Orçamentos</string>
+    <string name="widget_name">SoftMix Proporção</string>
+    <string name="widget_description">Seletor de proporção de lavagem e cartão de razão SH</string>
+    <string name="widget_tap_to_dial">Toque para ajustar o seletor</string>
+    <string name="shortcut_dial_short">Seletor de Mistura</string>
+    <string name="shortcut_dial_long">Abrir seletor de proporção de mistura</string>
+    <string name="shortcut_bid_short">Orçamento</string>
+    <string name="shortcut_bid_long">Abrir estimador de orçamento</string>
+
+    <!-- Navigation & Header -->
+    <string name="nav_dial">Seletor</string>
+    <string name="nav_bid">Orçamentos</string>
+    <string name="nav_rigs">Equipamentos</string>
+    <string name="nav_ai_sync">Consultor</string>
+    <string name="action_pro_badge">PRO</string>
+    <string name="action_upgrade_badge">SEJA PRO</string>
+    <string name="cd_settings">Abrir configurações</string>
+    <string name="cd_pro_paywall">Abrir opções do SoftMix Pro</string>
+
+    <!-- Surface Types -->
+    <string name="surface_vinyl">Revestimento de vinil</string>
+    <string name="surface_stucco">Estuco / EIFS</string>
+    <string name="surface_roof">Telhado de telhas</string>
+    <string name="surface_concrete">Concreto</string>
+    <string name="surface_wood">Decks de madeira</string>
+    <string name="surface_brick">Tijolo e pedra</string>
+
+    <!-- Delivery Modes & Downstream -->
+    <string name="mode_proportioner">Seletor 0–5</string>
+    <string name="mode_batch_tank">Tanque de lote</string>
+    <string name="mode_downstream">Injetor Downstream</string>
+    <string name="label_source_sh" formatted="false">SH de origem %</string>
+    <string name="label_sh_valve">Válvula SH (0–5)</string>
+    <string name="label_water_valve">Válvula de água</string>
+    <string name="label_surfactant_oz">Surfactante (oz/gal)</string>
+    <string name="label_tank_gal">Tamanho do tanque (gal)</string>
+    <string name="label_target_sh" formatted="false">SH alvo %</string>
+    <string name="label_injector_ratio">Razão do injetor</string>
+    <string name="label_pump_gpm">Vazão da bomba (GPM)</string>
+
+    <!-- Dial Readouts & Safety -->
+    <string name="readout_output_sh">SH DE SAÍDA AO VIVO</string>
+    <string name="readout_sh_gallons">Químico SH</string>
+    <string name="readout_water_gallons">Água limpa</string>
+    <string name="readout_surf_ounces">Surfactante</string>
+    <string name="readout_chem_cost">Custo químico</string>
+    <string name="readout_recommended_dial">Seletor SH sugerido: %1$s</string>
+    <string name="safety_optimal">Concentração ótima segura para %1$s</string>
+    <string name="safety_under">Abaixo da concentração recomendada: aumente o SH ou o seletor</string>
+    <string name="safety_high">Aviso de SH alto: teste em área oculta e molhe a folhagem</string>
+    <string name="safety_downstream_cap">Injetor limitado a %1$s%% SH: mude para lote ou seletor para telhados</string>
+    <string name="btn_apply_recommended_dial">Ajustar ao seletor seguro</string>
+    <string name="btn_save_rig_preset">Salvar e fixar equipamento</string>
+    <string name="btn_send_to_bid">Orçar esta mistura</string>
+
+    <!-- Area & Surface Bid Card Stack -->
+    <string name="bid_card_dimensions">Dimensões e inclinação da superfície</string>
+    <string name="bid_card_chemicals">Telemetria de químicos e margem</string>
+    <string name="bid_card_packages">Pilha de propostas Bom / Melhor / Ótimo</string>
+    <string name="label_client_name">Cliente ou rótulo da propriedade</string>
+    <string name="hint_client_name">ex. Entrada Oakridge</string>
+    <string name="label_length_ft">Comprimento (pés)</string>
+    <string name="label_width_ft">Largura (pés)</string>
+    <string name="label_direct_sqft">Pés quadrados diretos</string>
+    <string name="toggle_direct_sqft">Digitar pés quadrados totais</string>
+    <string name="label_linear_ft">Pés lineares de calçada</string>
+    <string name="label_pitch_multiplier">Inclinação / Elevação</string>
+    <string name="label_rate_sqft">Taxa ($ / pé sq)</string>
+    <string name="label_min_charge">Cobrança mínima ($)</string>
+    <string name="metric_effective_sqft">Pés quadrados efetivos</string>
+    <string name="metric_mix_gallons">Mistura total</string>
+    <string name="metric_gross_margin">Margem bruta</string>
+    <string name="tier_good">Bom · Lavagem padrão</string>
+    <string name="tier_better">Melhor · Pós-tratamento e vidros</string>
+    <string name="tier_best">Ótimo · Remoção de ferrugem e selante</string>
+    <string name="btn_save_quote">Salvar orçamento</string>
+    <string name="btn_share_sms">Compartilhar SMS</string>
+    <string name="btn_export_csv">Exportar CSV</string>
+    <string name="btn_export_pdf">Orçamento PDF Pro</string>
+    <string name="section_saved_quotes">Orçamentos salvos</string>
+    <string name="empty_quotes_title">Nenhum orçamento salvo</string>
+    <string name="empty_quotes_body">Configure as dimensões acima e toque em Salvar orçamento para registrar margens.</string>
+
+    <!-- Rig Garage & Margin Ledger -->
+    <string name="section_rig_presets">Presets de equipamentos e injetores</string>
+    <string name="section_margin_ledger">Registro de químicos e margens</string>
+    <string name="ledger_total_revenue">Total cotado</string>
+    <string name="ledger_total_chem">Gasto químico</string>
+    <string name="ledger_avg_margin">Margem média</string>
+    <string name="btn_pin_widget">Fixar no widget</string>
+    <string name="badge_widget_pinned">Widget fixado</string>
+    <string name="btn_load_preset">Carregar no seletor</string>
+    <string name="btn_export_json">Exportar backup JSON</string>
+    <string name="btn_import_json">Importar backup JSON</string>
+    <string name="empty_rigs_title">Sem presets de equipamentos</string>
+    <string name="empty_rigs_body">Ajuste seu proportioner no seletor e salve para acesso rápido.</string>
+    <string name="dialog_save_preset_title">Salvar preset de equipamento</string>
+    <string name="label_preset_name">Nome do equipamento / bico</string>
+    <string name="hint_preset_name">ex. 5.5 GPM Vinil 10:1</string>
+    <string name="dialog_confirm_delete_title">Excluir registro?</string>
+    <string name="dialog_confirm_delete_body">Remover %1$s permanentemente?</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_delete">Excluir</string>
+
+    <!-- AI Stain & Substrate Advisor + Cloud Sync -->
+    <string name="advisor_header">Consultor de manchas e substratos com IA</string>
+    <string name="advisor_subtitle">Seletor de fotos sem permissões inspeciona algas vs ferrugem e protege superfícies.</string>
+    <string name="btn_pick_photo">Escolher foto externa</string>
+    <string name="btn_sample_analysis">Executar análise de campo</string>
+    <string name="badge_live_gemini">Gemini 2.5 Flash ao vivo</string>
+    <string name="badge_offline_preview">Prévia heurística offline</string>
+    <string name="label_stain_category">Classificação de mancha</string>
+    <string name="label_detected_substrate">Substrato detectado</string>
+    <string name="label_safe_sh_range">Faixa de SH segura</string>
+    <string name="label_delicate_flags">Avisos de superfícies delicadas</string>
+    <string name="label_prep_checklist">Lista de verificação de surfactante</string>
+    <string name="btn_apply_ai_sh">Aplicar %1$s%% SH ao seletor</string>
+    <string name="sync_header">Sincronização em nuvem para equipes</string>
+    <string name="sync_subtitle">Login opcional com Google sincroniza equipamentos e orçamentos entre dispositivos.</string>
+    <string name="btn_google_signin">Entrar com o Google</string>
+    <string name="btn_sync_now">Sincronizar agora</string>
+    <string name="btn_sign_out">Sair</string>
+    <string name="sync_signed_in_as">Conectado: %1$s</string>
+    <string name="sync_offline_notice">Modo offline ativo. A sincronização ativa ao entrar.</string>
+
+    <!-- Paywall & Settings -->
+    <string name="paywall_title">Suite SoftMix Pro</string>
+    <string name="paywall_subtitle">Desbloqueie inspeção por IA, orçamentos PDF profissionais e sincronização em nuvem.</string>
+    <string name="plan_monthly_title">Pro Mensal</string>
+    <string name="plan_yearly_title">Pro Anual · Melhor valor</string>
+    <string name="plan_lifetime_title">Acesso Pro Vitalício</string>
+    <string name="btn_subscribe_plan">Selecionar plano</string>
+    <string name="btn_restore_purchases">Restaurar compras</string>
+    <string name="paywall_pending_notice">Compra pendente de confirmação no Google Play.</string>
+    <string name="paywall_active_notice">SoftMix Pro está ativo neste dispositivo.</string>
+    <string name="label_debug_pro_preview">Depurar visão Pro (QA offline)</string>
+    <string name="settings_title">Configurações do console</string>
+    <string name="settings_theme">Polaridade da tela</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Luz solar</string>
+    <string name="theme_dark">Noite</string>
+    <string name="settings_dynamic_color">Cor dinâmica Material You</string>
+    <string name="settings_chem_costs">Custos químicos padrão</string>
+    <string name="label_sh_cost_gal">Preço SH ($ / gal)</string>
+    <string name="label_surf_cost_gal">Surfactante ($ / gal)</string>
+    <string name="settings_company_profile">Cabeçalho do orçamento</string>
+    <string name="label_company_name">Nome da empresa</string>
+    <string name="label_company_phone">Telefone de despacho</string>
+    <string name="btn_privacy_policy">Política de privacidade</string>
+    <string name="pro_gate_hint">Recurso Pro: toque para desbloquear nas configurações</string>
+</resources>

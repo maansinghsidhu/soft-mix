@@ -1,0 +1,1 @@
+Erste Version von SoftMix mit taktilem Proportioner-Regler, Flächenkalkulator, Widget und Pro-KI-Funktionen.
