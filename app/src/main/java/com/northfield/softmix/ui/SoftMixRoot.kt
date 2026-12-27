@@ -85,6 +85,10 @@ fun SoftMixRoot(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri -> if (uri != null) viewModel.importJsonBackup(uri) }
 
+    LaunchedEffect(state.activeTab) {
+        snackbarHostState.currentSnackbarData?.dismiss()
+    }
+
     LaunchedEffect(state.toastMessage) {
         val msg = state.toastMessage
         if (!msg.isNullOrBlank()) {

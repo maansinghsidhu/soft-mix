@@ -15,10 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CloudSync
-import androidx.compose.material.icons.filled.Login
-import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Tune
@@ -274,7 +274,7 @@ private fun CloudSyncCard(
                         .heightIn(min = 52.dp)
                         .testTag("btn_google_signin"),
                 ) {
-                    Icon(Icons.Filled.Login, contentDescription = null)
+                    Icon(Icons.AutoMirrored.Filled.Login, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.btn_google_signin))
                 }
@@ -301,7 +301,7 @@ private fun CloudSyncCard(
                             .heightIn(min = 48.dp)
                             .testTag("btn_sign_out"),
                     ) {
-                        Icon(Icons.Filled.Logout, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.btn_sign_out))
                     }

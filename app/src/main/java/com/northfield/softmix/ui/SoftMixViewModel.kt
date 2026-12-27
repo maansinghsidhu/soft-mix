@@ -162,7 +162,7 @@ class SoftMixViewModel @JvmOverloads constructor(
     }
 
     fun selectTab(tab: SoftMixTab) {
-        draftFlow.update { it.copy(activeTab = tab) }
+        draftFlow.update { it.copy(activeTab = tab, toastMessage = null) }
     }
 
     fun handleStartDestination(dest: String?) {
