@@ -126,7 +126,7 @@
     <string name="btn_sync_now">Synchroniser maintenant</string>
     <string name="btn_sign_out">Se déconnecter</string>
     <string name="sync_signed_in_as">Connecté : %1$s</string>
-    <string name="sync_offline_notice">Mode hors-ligne actif. La synchronisation s'active à la connexion.</string>
+    <string name="sync_offline_notice">Mode hors-ligne actif. La synchronisation s\'active à la connexion.</string>
 
     <!-- Paywall & Settings -->
     <string name="paywall_title">Suite SoftMix Pro</string>
@@ -134,13 +134,13 @@
     <string name="plan_monthly_title">Pro Mensuel</string>
     <string name="plan_yearly_title">Pro Annuel · Meilleure offre</string>
     <string name="plan_lifetime_title">Accès Pro à vie</string>
-    <string name="btn_subscribe_plan">Sélectionner l'offre</string>
+    <string name="btn_subscribe_plan">Sélectionner l\'offre</string>
     <string name="btn_restore_purchases">Restaurer les achats</string>
     <string name="paywall_pending_notice">Achat en attente de confirmation sur Google Play.</string>
     <string name="paywall_active_notice">SoftMix Pro est actif sur cet appareil.</string>
     <string name="label_debug_pro_preview">Débugger vue Pro (QA hors-ligne)</string>
     <string name="settings_title">Paramètres de la console</string>
-    <string name="settings_theme">Polarité d'affichage</string>
+    <string name="settings_theme">Polarité d\'affichage</string>
     <string name="theme_system">Système</string>
     <string name="theme_light">Lumière du jour</string>
     <string name="theme_dark">Nuit</string>
@@ -149,8 +149,8 @@
     <string name="label_sh_cost_gal">Prix SH ($ / gal)</string>
     <string name="label_surf_cost_gal">Surfactant ($ / gal)</string>
     <string name="settings_company_profile">En-tête de devis</string>
-    <string name="label_company_name">Nom de l'entreprise</string>
-    <string name="label_company_phone">Téléphone de l'équipe</string>
+    <string name="label_company_name">Nom de l\'entreprise</string>
+    <string name="label_company_phone">Téléphone de l\'équipe</string>
     <string name="btn_privacy_policy">Politique de confidentialité</string>
     <string name="pro_gate_hint">Fonction Pro : appuyez pour débloquer dans les paramètres</string>
 </resources>
