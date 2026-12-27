@@ -101,7 +101,7 @@ fun ProportionerDialCanvas(
         "${QuoteFormatter.formatNum(outputShPercent)}%"
 
     Box(
-        modifier = modifier.size(248.dp),
+        modifier = modifier.size(224.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(

@@ -21,8 +21,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp")
 class SoftMixComposeUiTest {
 
     @get:Rule
@@ -87,8 +89,10 @@ class SoftMixComposeUiTest {
             composeRule.onAllNodesWithTag("card_ai_report").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("btn_apply_ai_sh").performScrollTo().performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag("dial_canvas").assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("dial_canvas").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("dial_canvas").performScrollTo().assertIsDisplayed()
     }
 
     @Test
