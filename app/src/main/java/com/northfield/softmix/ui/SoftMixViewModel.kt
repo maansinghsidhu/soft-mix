@@ -2,6 +2,7 @@ package com.northfield.softmix.ui
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
@@ -118,6 +119,26 @@ private fun restoreDraft(handle: SavedStateHandle, codec: Json): DraftState {
         bidInput = bid,
         activeReport = report,
     )
+}
+
+private suspend fun syncWidgetFromPreset(
+    context: Context,
+    settingsStore: SettingsDataStore,
+    preset: RigPresetEntity,
+) {
+    val dialSummary = "Dial ${QuoteFormatter.formatNum(preset.shDialPosition)} / " +
+        "${QuoteFormatter.formatNum(preset.waterDialPosition)} · " +
+        "${QuoteFormatter.formatNum(preset.surfactantOzPerGal)} oz/gal"
+    val ratioLabel = DownstreamRatio.entries
+        .firstOrNull { it.name == preset.downstreamRatioName }?.label ?: "10:1"
+    val mixRatio = "$ratioLabel · ${QuoteFormatter.formatNum(preset.sourceShPercent)}% src"
+    settingsStore.updateWidgetSummary(
+        rigTitle = preset.name,
+        targetSh = "${QuoteFormatter.formatNum(preset.targetShPercent)}% SH",
+        dialSummary = dialSummary,
+        mixRatio = mixRatio,
+    )
+    SoftMixRigWidget.refreshAll(context)
 }
 
 class SoftMixViewModel @JvmOverloads constructor(
@@ -338,7 +359,7 @@ class SoftMixViewModel @JvmOverloads constructor(
             database.rigPresetDao().upsert(entity)
             if (pinToWidget) {
                 database.rigPresetDao().pinSingleRig(presetId)
-                syncWidgetFromPreset(entity)
+                syncWidgetFromPreset(getApplication(), settingsStore, entity)
             }
             draftFlow.update {
                 it.copy(showSavePresetDialog = false, toastMessage = "Saved preset: $presetName")
@@ -349,7 +370,7 @@ class SoftMixViewModel @JvmOverloads constructor(
     fun pinPresetToWidget(preset: RigPresetEntity) {
         viewModelScope.launch {
             database.rigPresetDao().pinSingleRig(preset.id)
-            syncWidgetFromPreset(preset)
+            syncWidgetFromPreset(getApplication(), settingsStore, preset)
             draftFlow.update { it.copy(toastMessage = "Pinned to Home Widget: ${preset.name}") }
         }
     }
@@ -378,22 +399,6 @@ class SoftMixViewModel @JvmOverloads constructor(
                 ),
             )
         }
-    }
-
-    private suspend fun syncWidgetFromPreset(preset: RigPresetEntity) {
-        val dialSummary = "Dial ${QuoteFormatter.formatNum(preset.shDialPosition)} / " +
-            "${QuoteFormatter.formatNum(preset.waterDialPosition)} · " +
-            "${QuoteFormatter.formatNum(preset.surfactantOzPerGal)} oz/gal"
-        val ratioLabel = DownstreamRatio.entries
-            .firstOrNull { it.name == preset.downstreamRatioName }?.label ?: "10:1"
-        val mixRatio = "$ratioLabel · ${QuoteFormatter.formatNum(preset.sourceShPercent)}% src"
-        settingsStore.updateWidgetSummary(
-            rigTitle = preset.name,
-            targetSh = "${QuoteFormatter.formatNum(preset.targetShPercent)}% SH",
-            dialSummary = dialSummary,
-            mixRatio = mixRatio,
-        )
-        SoftMixRigWidget.refreshAll(getApplication())
     }
 
     fun manageDialogs(
