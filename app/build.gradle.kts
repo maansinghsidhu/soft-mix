@@ -135,6 +135,7 @@ spotless {
     val ktlintOverrides =
         mapOf(
             "ktlint_code_style" to "intellij_idea",
+            "ij_kotlin_imports_layout" to "*",
             "max_line_length" to "120",
             "ktlint_function_naming_ignore_when_annotated_with" to "Composable",
             "ktlint_standard_backing-property-naming" to "disabled",
