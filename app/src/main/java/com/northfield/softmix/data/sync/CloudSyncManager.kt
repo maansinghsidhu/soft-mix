@@ -234,7 +234,7 @@ class CloudSyncManager(
         if (FirebaseApp.getApps(appContext).isEmpty()) return null
         FirebaseAuth.getInstance().apply {
             if (BuildConfig.FIREBASE_TENANT_ID.isNotBlank()) {
-                tenantId = BuildConfig.FIREBASE_TENANT_ID
+                setTenantId(BuildConfig.FIREBASE_TENANT_ID)
             }
         }
     }.getOrNull()
