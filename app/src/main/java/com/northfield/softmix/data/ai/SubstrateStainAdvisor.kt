@@ -63,10 +63,21 @@ class SubstrateStainAdvisor(
         val promptText = buildString {
             appendLine("You are an expert exterior soft-wash chemical advisor.")
             appendLine("Inspect this exterior property photo (contractor hint: ${selectedSurface.name}).")
-            appendLine("Classify organic stains (algae, moss, lichen, gloeocapsa magma) vs inorganic stains (rust, battery acid, efflorescence, oxidation).")
-            appendLine("Flag delicate substrates (oxidized aluminum/vinyl, raw cedar, limestone, painted trim, solar panels).")
+            appendLine(
+                "Classify organic stains (algae, moss, lichen, gloeocapsa magma) " +
+                    "vs inorganic stains (rust, battery acid, efflorescence, oxidation).",
+            )
+            appendLine(
+                "Flag delicate substrates (oxidized aluminum/vinyl, raw cedar, " +
+                    "limestone, painted trim, solar panels).",
+            )
             appendLine("Return ONLY valid JSON matching these keys:")
-            appendLine("""{"stainCategory":"...","detectedSubstrate":"...","delicateSurfaceFlags":["..."],"safeShRangeLabel":"...","recommendedShPercent":1.2,"surfactantPrepChecklist":["..."],"safetyWarnings":"..."}""")
+            appendLine(
+                """{"stainCategory":"...","detectedSubstrate":"...",
+                    |"delicateSurfaceFlags":["..."],"safeShRangeLabel":"...",
+                    |"recommendedShPercent":1.2,"surfactantPrepChecklist":["..."],
+                    |"safetyWarnings":"..."}""".trimMargin().replace("\n", ""),
+            )
         }
 
         val response = model.generateContent(
@@ -191,7 +202,10 @@ class SubstrateStainAdvisor(
             BitmapFactory.decodeStream(stream, null, bounds)
         }
         var sampleSize = 1
-        while (bounds.outWidth / sampleSize > MAX_BITMAP_DIM || bounds.outHeight / sampleSize > MAX_BITMAP_DIM) {
+        while (
+            bounds.outWidth / sampleSize > MAX_BITMAP_DIM ||
+            bounds.outHeight / sampleSize > MAX_BITMAP_DIM
+        ) {
             sampleSize *= 2
         }
         val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize }

@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.northfield.softmix.R
 import com.northfield.softmix.domain.QuoteFormatter
+import com.northfield.softmix.ui.SoftMixViewModel.ExportMode
 import com.northfield.softmix.ui.components.surfaceLabel
 import com.northfield.softmix.ui.screens.AdvisorSyncScreen
 import com.northfield.softmix.ui.screens.BidCardStackScreen
@@ -78,19 +79,11 @@ fun SoftMixRoot(
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
-    ) { uri ->
-        if (uri != null) {
-            viewModel.analyzePhoto(uri)
-        }
-    }
+    ) { uri -> if (uri != null) viewModel.analyzePhoto(uri) }
 
     val importJsonLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) {
-            viewModel.importJsonBackup(uri)
-        }
-    }
+    ) { uri -> if (uri != null) viewModel.importJsonBackup(uri) }
 
     LaunchedEffect(state.toastMessage) {
         val msg = state.toastMessage
@@ -112,41 +105,15 @@ fun SoftMixRoot(
             topBar = {
                 SoftMixTopBar(
                     isPro = state.isPro,
-                    onOpenPaywall = { viewModel.setShowPaywallSheet(true) },
-                    onOpenSettings = { viewModel.setShowSettingsSheet(true) },
+                    onOpenPaywall = { viewModel.manageDialogs(showPaywall = true) },
+                    onOpenSettings = { viewModel.manageDialogs(showSettings = true) },
                 )
             },
             bottomBar = {
-                NavigationBar(modifier = Modifier.testTag("bottom_nav_bar")) {
-                    NavigationBarItem(
-                        selected = state.activeTab == SoftMixTab.DIAL,
-                        onClick = { viewModel.selectTab(SoftMixTab.DIAL) },
-                        icon = { Icon(Icons.Filled.Speed, contentDescription = null) },
-                        label = { Text(stringResource(R.string.nav_dial), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        modifier = Modifier.testTag("nav_dial"),
-                    )
-                    NavigationBarItem(
-                        selected = state.activeTab == SoftMixTab.BID,
-                        onClick = { viewModel.selectTab(SoftMixTab.BID) },
-                        icon = { Icon(Icons.Filled.Calculate, contentDescription = null) },
-                        label = { Text(stringResource(R.string.nav_bid), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        modifier = Modifier.testTag("nav_bid"),
-                    )
-                    NavigationBarItem(
-                        selected = state.activeTab == SoftMixTab.RIGS,
-                        onClick = { viewModel.selectTab(SoftMixTab.RIGS) },
-                        icon = { Icon(Icons.Filled.Garage, contentDescription = null) },
-                        label = { Text(stringResource(R.string.nav_rigs), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        modifier = Modifier.testTag("nav_rigs"),
-                    )
-                    NavigationBarItem(
-                        selected = state.activeTab == SoftMixTab.ADVISOR,
-                        onClick = { viewModel.selectTab(SoftMixTab.ADVISOR) },
-                        icon = { Icon(Icons.Filled.AutoAwesome, contentDescription = null) },
-                        label = { Text(stringResource(R.string.nav_ai_sync), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        modifier = Modifier.testTag("nav_ai_sync"),
-                    )
-                }
+                SoftMixBottomNav(
+                    activeTab = state.activeTab,
+                    onSelectTab = viewModel::selectTab,
+                )
             },
         ) { innerPadding ->
             Box(
@@ -154,146 +121,204 @@ fun SoftMixRoot(
                     .fillMaxSize()
                     .padding(innerPadding),
             ) {
-                when (state.activeTab) {
-                    SoftMixTab.DIAL -> DialDeckScreen(
-                        input = state.proportionerInput,
-                        result = state.proportionerResult,
-                        onSelectSurface = viewModel::selectSurface,
-                        onSelectDeliveryMethod = viewModel::selectDeliveryMethod,
-                        onUpdateSourceSh = viewModel::updateSourceSh,
-                        onUpdateShDial = viewModel::updateShDial,
-                        onUpdateWaterDial = viewModel::updateWaterDial,
-                        onUpdateTargetSh = viewModel::updateTargetSh,
-                        onUpdateBatchTank = viewModel::updateBatchTankGallons,
-                        onUpdateSurfactant = viewModel::updateSurfactantOz,
-                        onSelectDownstreamRatio = viewModel::updateDownstreamRatio,
-                        onSnapRecommendedDial = viewModel::snapToRecommendedDial,
-                        onOpenSavePreset = { viewModel.setShowSavePresetDialog(true) },
-                        onSendToBid = viewModel::sendCurrentMixToBid,
-                    )
-
-                    SoftMixTab.BID -> BidCardStackScreen(
-                        input = state.bidInput,
-                        result = state.bidResult,
-                        savedQuotes = state.quotes,
-                        isPro = state.isPro,
-                        onUpdateClientLabel = viewModel::updateBidClientLabel,
-                        onSelectSurface = viewModel::selectBidSurface,
-                        onUpdateLength = viewModel::updateBidLength,
-                        onUpdateWidth = viewModel::updateBidWidth,
-                        onUpdateDirectSqFt = viewModel::updateBidDirectSqFt,
-                        onToggleDirectSqFt = viewModel::toggleDirectSqFt,
-                        onUpdateLinearFt = viewModel::updateBidLinearFt,
-                        onSelectPitch = viewModel::selectPitchMultiplier,
-                        onUpdateRatePerSqFt = viewModel::updateBidRatePerSqFt,
-                        onUpdateMinCharge = viewModel::updateMinimumCharge,
-                        onSelectPackageTier = viewModel::selectPackageTier,
-                        onSaveQuote = viewModel::saveCurrentQuote,
-                        onShareSms = { surfaceLabel, tierLabel ->
-                            val intent = viewModel.buildShareSmsIntent(surfaceLabel, tierLabel)
-                            context.startActivity(Intent.createChooser(intent, surfaceLabel))
-                        },
-                        onExportCsv = {
-                            viewModel.exportCsvAndShare { intent ->
-                                context.startActivity(Intent.createChooser(intent, "CSV"))
-                            }
-                        },
-                        onExportPdf = { surfaceLabel ->
-                            viewModel.exportPdfAndShare(surfaceLabel) { intent ->
-                                context.startActivity(Intent.createChooser(intent, "PDF"))
-                            }
-                        },
-                        onRequestDeleteQuote = viewModel::requestDelete,
-                    )
-
-                    SoftMixTab.RIGS -> RigGarageScreen(
-                        presets = state.presets,
-                        quotes = state.quotes,
-                        onPinWidget = viewModel::pinPresetToWidget,
-                        onLoadPreset = viewModel::loadPresetToDial,
-                        onRequestDeletePreset = viewModel::requestDelete,
-                        onExportJsonBackup = {
-                            viewModel.exportJsonBackupAndShare { intent ->
-                                context.startActivity(Intent.createChooser(intent, "JSON"))
-                            }
-                        },
-                        onImportJsonBackup = {
-                            importJsonLauncher.launch(arrayOf("application/json", "text/plain"))
-                        },
-                    )
-
-                    SoftMixTab.ADVISOR -> AdvisorSyncScreen(
-                        activeReport = state.activeReport,
-                        isAnalyzing = state.isAnalyzingPhoto,
-                        cloudSync = state.cloudSync,
-                        isPro = state.isPro,
-                        onPickPhoto = {
-                            photoPickerLauncher.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                            )
-                        },
-                        onRunSampleAnalysis = { viewModel.analyzePhoto(null) },
-                        onApplyAiSh = viewModel::applyAiRecommendedSh,
-                        onGoogleSignIn = {
-                            if (activity != null) {
-                                viewModel.signInWithGoogle(activity)
-                            }
-                        },
-                        onSyncNow = viewModel::syncCloudNow,
-                        onSignOut = viewModel::signOutCloud,
-                        onOpenPaywall = { viewModel.setShowPaywallSheet(true) },
-                    )
-                }
+                SoftMixTabBody(
+                    state = state,
+                    viewModel = viewModel,
+                    onPickPhoto = {
+                        photoPickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                        )
+                    },
+                    onImportJson = { importJsonLauncher.launch(arrayOf("application/json", "text/plain")) },
+                    onGoogleSignIn = { if (activity != null) viewModel.handleCloudAction(activity = activity) },
+                    onLaunchShare = { intent, title ->
+                        context.startActivity(Intent.createChooser(intent, title))
+                    },
+                )
             }
         }
 
-        if (state.showPaywallSheet) {
-            ProPaywallSheet(
-                billing = state.billing,
-                isPro = state.isPro,
-                debugPreviewEnabled = state.preferences.debugProPreview,
-                onSelectPlan = { productId ->
-                    if (activity != null) {
-                        viewModel.launchBillingPurchase(activity, productId)
-                    }
-                },
-                onRestorePurchases = viewModel::restorePurchases,
-                onToggleDebugPreview = viewModel::setDebugProPreview,
-                onDismiss = { viewModel.setShowPaywallSheet(false) },
-            )
-        }
+        SoftMixOverlays(
+            state = state,
+            activity = activity,
+            viewModel = viewModel,
+            onOpenPrivacy = {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
+            },
+        )
+    }
+}
 
-        if (state.showSettingsSheet) {
-            SettingsSheet(
-                preferences = state.preferences,
-                onUpdateAppearance = viewModel::updateAppearance,
-                onUpdateChemicalPricing = viewModel::updateChemicalPricing,
-                onUpdateCompanyProfile = viewModel::updateCompanyProfile,
-                onOpenPrivacyPolicy = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))
-                    context.startActivity(intent)
-                },
-                onDismiss = { viewModel.setShowSettingsSheet(false) },
-            )
-        }
+@Composable
+private fun SoftMixTabBody(
+    state: SoftMixUiState,
+    viewModel: SoftMixViewModel,
+    onPickPhoto: () -> Unit,
+    onImportJson: () -> Unit,
+    onGoogleSignIn: () -> Unit,
+    onLaunchShare: (Intent, String) -> Unit,
+) {
+    when (state.activeTab) {
+        SoftMixTab.DIAL -> DialDeckScreen(
+            input = state.proportionerInput,
+            result = state.proportionerResult,
+            onSelectSurface = viewModel::selectDialSurface,
+            onUpdateInput = viewModel::updateDialInput,
+            onSnapRecommendedDial = viewModel::snapToRecommendedDial,
+            onOpenSavePreset = { viewModel.manageDialogs(showSavePreset = true) },
+            onSendToBid = viewModel::sendCurrentMixToBid,
+        )
+        SoftMixTab.BID -> BidCardStackScreen(
+            input = state.bidInput,
+            result = state.bidResult,
+            savedQuotes = state.quotes,
+            isPro = state.isPro,
+            onUpdateInput = viewModel::updateBidInput,
+            onSaveQuote = viewModel::saveCurrentQuote,
+            onShareSms = { surfaceName, tierName ->
+                viewModel.shareQuoteOrExport(ExportMode.SMS, surfaceName, tierName) { intent ->
+                    onLaunchShare(intent, surfaceName)
+                }
+            },
+            onExportCsv = {
+                viewModel.shareQuoteOrExport(ExportMode.CSV) { intent -> onLaunchShare(intent, "CSV") }
+            },
+            onExportPdf = { surfaceName ->
+                viewModel.shareQuoteOrExport(ExportMode.PDF, surfaceName) { intent ->
+                    onLaunchShare(intent, "PDF")
+                }
+            },
+            onRequestDeleteQuote = { target -> viewModel.manageDialogs(pendingDelete = target) },
+        )
+        SoftMixTab.RIGS -> RigGarageScreen(
+            presets = state.presets,
+            quotes = state.quotes,
+            onPinWidget = viewModel::pinPresetToWidget,
+            onLoadPreset = viewModel::loadPresetToDial,
+            onRequestDeletePreset = { target -> viewModel.manageDialogs(pendingDelete = target) },
+            onExportJsonBackup = {
+                viewModel.shareQuoteOrExport(ExportMode.JSON) { intent -> onLaunchShare(intent, "JSON") }
+            },
+            onImportJsonBackup = onImportJson,
+        )
+        SoftMixTab.ADVISOR -> AdvisorSyncScreen(
+            activeReport = state.activeReport,
+            isAnalyzing = state.isAnalyzingPhoto,
+            cloudSync = state.cloudSync,
+            isPro = state.isPro,
+            onPickPhoto = onPickPhoto,
+            onRunSampleAnalysis = { viewModel.analyzePhoto(null) },
+            onApplyAiSh = viewModel::applyAiRecommendedSh,
+            onCloudAction = { signIn, sync, signOut ->
+                when {
+                    signIn -> onGoogleSignIn()
+                    sync -> viewModel.handleCloudAction(syncNow = true)
+                    signOut -> viewModel.handleCloudAction(signOut = true)
+                }
+            },
+            onOpenPaywall = { viewModel.manageDialogs(showPaywall = true) },
+        )
+    }
+}
 
-        if (state.showSavePresetDialog) {
-            val defaultName = "${surfaceLabel(state.proportionerInput.surface)} " +
-                "(${QuoteFormatter.formatNum(state.proportionerResult.outputShPercent)}%)"
-            SavePresetDialog(
-                defaultName = defaultName,
-                onSave = { name -> viewModel.saveRigPreset(name, pinToWidget = true) },
-                onDismiss = { viewModel.setShowSavePresetDialog(false) },
-            )
-        }
+@Composable
+private fun SoftMixOverlays(
+    state: SoftMixUiState,
+    activity: Activity?,
+    viewModel: SoftMixViewModel,
+    onOpenPrivacy: () -> Unit,
+) {
+    if (state.showPaywallSheet) {
+        ProPaywallSheet(
+            billing = state.billing,
+            isPro = state.isPro,
+            debugPreviewEnabled = state.preferences.debugProPreview,
+            onSelectPlan = { productId ->
+                if (activity != null) {
+                    viewModel.handleBillingAction(activity = activity, productId = productId)
+                }
+            },
+            onRestorePurchases = { viewModel.handleBillingAction(restore = true) },
+            onToggleDebugPreview = { enabled -> viewModel.handleBillingAction(debugPreview = enabled) },
+            onDismiss = { viewModel.manageDialogs(showPaywall = false) },
+        )
+    }
+    if (state.showSettingsSheet) {
+        SettingsSheet(
+            preferences = state.preferences,
+            onUpdateAppearance = { mode, dynamic ->
+                viewModel.updateSettings(themeMode = mode, useDynamicColor = dynamic)
+            },
+            onUpdateChemicalPricing = { src, shCost, surfCost ->
+                viewModel.updateSettings(sourceSh = src, shCost = shCost, surfCost = surfCost)
+            },
+            onUpdateCompanyProfile = { name, phone ->
+                viewModel.updateSettings(companyName = name, companyPhone = phone)
+            },
+            onOpenPrivacyPolicy = onOpenPrivacy,
+            onDismiss = { viewModel.manageDialogs(showSettings = false) },
+        )
+    }
+    if (state.showSavePresetDialog) {
+        val defaultName = "${surfaceLabel(state.proportionerInput.surface)} " +
+            "(${QuoteFormatter.formatNum(state.proportionerResult.outputShPercent)}%)"
+        SavePresetDialog(
+            defaultName = defaultName,
+            onSave = { name -> viewModel.saveRigPreset(name, pinToWidget = true) },
+            onDismiss = { viewModel.manageDialogs(showSavePreset = false) },
+        )
+    }
+    state.pendingDelete?.let { target ->
+        ConfirmDeleteDialog(
+            target = target,
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = { viewModel.manageDialogs(clearDelete = true) },
+        )
+    }
+}
 
-        state.pendingDelete?.let { target ->
-            ConfirmDeleteDialog(
-                target = target,
-                onConfirm = viewModel::confirmDelete,
-                onDismiss = viewModel::cancelDelete,
-            )
-        }
+@Composable
+private fun SoftMixBottomNav(
+    activeTab: SoftMixTab,
+    onSelectTab: (SoftMixTab) -> Unit,
+) {
+    NavigationBar(modifier = Modifier.testTag("bottom_nav_bar")) {
+        NavigationBarItem(
+            selected = activeTab == SoftMixTab.DIAL,
+            onClick = { onSelectTab(SoftMixTab.DIAL) },
+            icon = { Icon(Icons.Filled.Speed, contentDescription = null) },
+            label = {
+                Text(stringResource(R.string.nav_dial), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            },
+            modifier = Modifier.testTag("nav_dial"),
+        )
+        NavigationBarItem(
+            selected = activeTab == SoftMixTab.BID,
+            onClick = { onSelectTab(SoftMixTab.BID) },
+            icon = { Icon(Icons.Filled.Calculate, contentDescription = null) },
+            label = {
+                Text(stringResource(R.string.nav_bid), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            },
+            modifier = Modifier.testTag("nav_bid"),
+        )
+        NavigationBarItem(
+            selected = activeTab == SoftMixTab.RIGS,
+            onClick = { onSelectTab(SoftMixTab.RIGS) },
+            icon = { Icon(Icons.Filled.Garage, contentDescription = null) },
+            label = {
+                Text(stringResource(R.string.nav_rigs), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            },
+            modifier = Modifier.testTag("nav_rigs"),
+        )
+        NavigationBarItem(
+            selected = activeTab == SoftMixTab.ADVISOR,
+            onClick = { onSelectTab(SoftMixTab.ADVISOR) },
+            icon = { Icon(Icons.Filled.AutoAwesome, contentDescription = null) },
+            label = {
+                Text(stringResource(R.string.nav_ai_sync), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            },
+            modifier = Modifier.testTag("nav_ai_sync"),
+        )
     }
 }
 

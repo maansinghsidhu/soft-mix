@@ -86,7 +86,9 @@ class CloudSyncManager(
             val credentialManager = CredentialManager.create(activity)
             val result = credentialManager.getCredential(activity, request)
             val credential = result.credential
-            require(credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+            val isGoogleToken = credential is CustomCredential &&
+                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+            require(isGoogleToken) {
                 "Unsupported Google credential response."
             }
             val googleIdToken = GoogleIdTokenCredential.createFrom(credential.data).idToken

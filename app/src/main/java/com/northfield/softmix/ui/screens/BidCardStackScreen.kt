@@ -63,24 +63,13 @@ import com.northfield.softmix.ui.components.surfaceLabel
 import com.northfield.softmix.ui.components.tierLabel
 import com.northfield.softmix.ui.theme.MonoMetricStyle
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BidCardStackScreen(
     input: AreaBidInput,
     result: AreaBidResult,
     savedQuotes: List<WashQuoteEntity>,
     isPro: Boolean,
-    onUpdateClientLabel: (String) -> Unit,
-    onSelectSurface: (SurfaceType) -> Unit,
-    onUpdateLength: (Double) -> Unit,
-    onUpdateWidth: (Double) -> Unit,
-    onUpdateDirectSqFt: (Double) -> Unit,
-    onToggleDirectSqFt: (Boolean) -> Unit,
-    onUpdateLinearFt: (Double) -> Unit,
-    onSelectPitch: (PitchMultiplier) -> Unit,
-    onUpdateRatePerSqFt: (Double) -> Unit,
-    onUpdateMinCharge: (Double) -> Unit,
-    onSelectPackageTier: (BidPackageTier) -> Unit,
+    onUpdateInput: ((AreaBidInput) -> AreaBidInput) -> Unit,
     onSaveQuote: () -> Unit,
     onShareSms: (String, String) -> Unit,
     onExportCsv: () -> Unit,
@@ -88,13 +77,6 @@ fun BidCardStackScreen(
     onRequestDeleteQuote: (PendingDeleteTarget) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var lengthText by remember(input.lengthFt) { mutableStateOf(trimDecimal(input.lengthFt)) }
-    var widthText by remember(input.widthFt) { mutableStateOf(trimDecimal(input.widthFt)) }
-    var directSqFtText by remember(input.directSqFt) { mutableStateOf(trimDecimal(input.directSqFt)) }
-    var linearText by remember(input.linearFt) { mutableStateOf(trimDecimal(input.linearFt)) }
-    var rateText by remember(input.ratePerSqFt) { mutableStateOf(QuoteFormatter.formatNum(input.ratePerSqFt)) }
-    var minChargeText by remember(input.minimumChargeUsd) { mutableStateOf(trimDecimal(input.minimumChargeUsd)) }
-
     val activeSurfaceName = surfaceLabel(input.surface)
     val activeTierName = tierLabel(input.selectedTier)
 
@@ -105,441 +87,469 @@ fun BidCardStackScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Card 1: Surface Dimensions & Pitch
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth(),
+        DimensionsInputCard(input = input, onUpdateInput = onUpdateInput)
+        BidTelemetryCard(result = result)
+        PackageStackCard(
+            selectedTier = input.selectedTier,
+            result = result,
+            isPro = isPro,
+            onSelectTier = { tier -> onUpdateInput { it.copy(selectedTier = tier) } },
+            onSaveQuote = onSaveQuote,
+            onShareSms = { onShareSms(activeSurfaceName, activeTierName) },
+            onExportCsv = onExportCsv,
+            onExportPdf = { onExportPdf(activeSurfaceName) },
+        )
+        SavedQuotesSection(
+            savedQuotes = savedQuotes,
+            onRequestDeleteQuote = onRequestDeleteQuote,
+        )
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DimensionsInputCard(
+    input: AreaBidInput,
+    onUpdateInput: ((AreaBidInput) -> AreaBidInput) -> Unit,
+) {
+    var lengthText by remember(input.lengthFt) { mutableStateOf(trimDecimal(input.lengthFt)) }
+    var widthText by remember(input.widthFt) { mutableStateOf(trimDecimal(input.widthFt)) }
+    var directSqFtText by remember(input.directSqFt) { mutableStateOf(trimDecimal(input.directSqFt)) }
+    var linearText by remember(input.linearFt) { mutableStateOf(trimDecimal(input.linearFt)) }
+    var rateText by remember(input.ratePerSqFt) { mutableStateOf(QuoteFormatter.formatNum(input.ratePerSqFt)) }
+    var minText by remember(input.minimumChargeUsd) { mutableStateOf(trimDecimal(input.minimumChargeUsd)) }
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+            Text(stringResource(R.string.bid_card_dimensions), style = MaterialTheme.typography.titleLarge)
+            OutlinedTextField(
+                value = input.clientLabel,
+                onValueChange = { label -> onUpdateInput { it.copy(clientLabel = label.take(80)) } },
+                label = { Text(stringResource(R.string.label_client_name)) },
+                placeholder = { Text(stringResource(R.string.hint_client_name)) },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("input_client_label"),
+            )
+            BidSurfaceSelector(
+                selected = input.surface,
+                onSelect = { surface ->
+                    onUpdateInput {
+                        it.copy(
+                            surface = surface,
+                            targetShPercent = surface.recommendedShPercent,
+                            surfactantOzPerGal = surface.defaultSurfactantOzPerGal,
+                            ratePerSqFt = surface.defaultRatePerSqFt,
+                        )
+                    }
+                },
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(
-                    text = stringResource(R.string.bid_card_dimensions),
-                    style = MaterialTheme.typography.titleLarge,
+                Text(stringResource(R.string.toggle_direct_sqft), style = MaterialTheme.typography.bodyMedium)
+                Switch(
+                    checked = input.useDirectSqFt,
+                    onCheckedChange = { useDirect -> onUpdateInput { it.copy(useDirectSqFt = useDirect) } },
+                    modifier = Modifier.testTag("switch_direct_sqft"),
                 )
-
-                OutlinedTextField(
-                    value = input.clientLabel,
-                    onValueChange = onUpdateClientLabel,
-                    label = { Text(stringResource(R.string.label_client_name)) },
-                    placeholder = { Text(stringResource(R.string.hint_client_name)) },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("input_client_label"),
+            }
+            if (input.useDirectSqFt) {
+                DecimalField(
+                    value = directSqFtText,
+                    label = stringResource(R.string.label_direct_sqft),
+                    tag = "input_direct_sqft",
+                    onValueChange = { raw ->
+                        directSqFtText = raw
+                        raw.toDoubleOrNull()?.let { v ->
+                            onUpdateInput { it.copy(directSqFt = v.coerceAtLeast(0.0)) }
+                        }
+                    },
                 )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SurfaceType.entries.forEach { surface ->
-                        FilterChip(
-                            selected = input.surface == surface,
-                            onClick = { onSelectSurface(surface) },
-                            label = { Text(surfaceLabel(surface), maxLines = 1) },
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("bid_surface_${surface.name.lowercase()}"),
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = stringResource(R.string.toggle_direct_sqft),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Switch(
-                        checked = input.useDirectSqFt,
-                        onCheckedChange = onToggleDirectSqFt,
-                        modifier = Modifier.testTag("switch_direct_sqft"),
-                    )
-                }
-
-                if (input.useDirectSqFt) {
-                    OutlinedTextField(
-                        value = directSqFtText,
-                        onValueChange = { raw ->
-                            directSqFtText = raw
-                            raw.toDoubleOrNull()?.let(onUpdateDirectSqFt)
-                        },
-                        label = { Text(stringResource(R.string.label_direct_sqft)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("input_direct_sqft"),
-                    )
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        OutlinedTextField(
-                            value = lengthText,
-                            onValueChange = { raw ->
-                                lengthText = raw
-                                raw.toDoubleOrNull()?.let(onUpdateLength)
-                            },
-                            label = { Text(stringResource(R.string.label_length_ft)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            singleLine = true,
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("input_length_ft"),
-                        )
-                        OutlinedTextField(
-                            value = widthText,
-                            onValueChange = { raw ->
-                                widthText = raw
-                                raw.toDoubleOrNull()?.let(onUpdateWidth)
-                            },
-                            label = { Text(stringResource(R.string.label_width_ft)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            singleLine = true,
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("input_width_ft"),
-                        )
-                    }
-                }
-
+            } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    OutlinedTextField(
-                        value = linearText,
+                    DecimalField(
+                        value = lengthText,
+                        label = stringResource(R.string.label_length_ft),
+                        tag = "input_length_ft",
+                        modifier = Modifier.weight(1f),
                         onValueChange = { raw ->
-                            linearText = raw
-                            raw.toDoubleOrNull()?.let(onUpdateLinearFt)
+                            lengthText = raw
+                            raw.toDoubleOrNull()?.let { v ->
+                                onUpdateInput { it.copy(lengthFt = v.coerceAtLeast(0.0)) }
+                            }
                         },
-                        label = { Text(stringResource(R.string.label_linear_ft)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("input_linear_ft"),
                     )
-                    OutlinedTextField(
-                        value = rateText,
+                    DecimalField(
+                        value = widthText,
+                        label = stringResource(R.string.label_width_ft),
+                        tag = "input_width_ft",
+                        modifier = Modifier.weight(1f),
                         onValueChange = { raw ->
-                            rateText = raw
-                            raw.toDoubleOrNull()?.let(onUpdateRatePerSqFt)
+                            widthText = raw
+                            raw.toDoubleOrNull()?.let { v ->
+                                onUpdateInput { it.copy(widthFt = v.coerceAtLeast(0.0)) }
+                            }
                         },
-                        label = { Text(stringResource(R.string.label_rate_sqft)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("input_rate_sqft"),
                     )
                 }
-
-                OutlinedTextField(
-                    value = minChargeText,
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                DecimalField(
+                    value = linearText,
+                    label = stringResource(R.string.label_linear_ft),
+                    tag = "input_linear_ft",
+                    modifier = Modifier.weight(1f),
                     onValueChange = { raw ->
-                        minChargeText = raw
-                        raw.toDoubleOrNull()?.let(onUpdateMinCharge)
+                        linearText = raw
+                        raw.toDoubleOrNull()?.let { v ->
+                            onUpdateInput { it.copy(linearFt = v.coerceAtLeast(0.0)) }
+                        }
                     },
-                    label = { Text(stringResource(R.string.label_min_charge)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("input_min_charge"),
                 )
-
-                Text(
-                    text = stringResource(R.string.label_pitch_multiplier),
-                    style = MaterialTheme.typography.labelLarge,
+                DecimalField(
+                    value = rateText,
+                    label = stringResource(R.string.label_rate_sqft),
+                    tag = "input_rate_sqft",
+                    modifier = Modifier.weight(1f),
+                    onValueChange = { raw ->
+                        rateText = raw
+                        raw.toDoubleOrNull()?.let { v ->
+                            onUpdateInput { it.copy(ratePerSqFt = v.coerceAtLeast(0.0)) }
+                        }
+                    },
                 )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    PitchMultiplier.entries.forEach { pitch ->
-                        FilterChip(
-                            selected = input.pitchMultiplier == pitch,
-                            onClick = { onSelectPitch(pitch) },
-                            label = { Text(pitch.label, style = MonoMetricStyle) },
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("chip_pitch_${pitch.name.lowercase()}"),
-                        )
+            }
+            DecimalField(
+                value = minText,
+                label = stringResource(R.string.label_min_charge),
+                tag = "input_min_charge",
+                onValueChange = { raw ->
+                    minText = raw
+                    raw.toDoubleOrNull()?.let { v ->
+                        onUpdateInput { it.copy(minimumChargeUsd = v.coerceAtLeast(0.0)) }
                     }
+                },
+            )
+            Text(stringResource(R.string.label_pitch_multiplier), style = MaterialTheme.typography.labelLarge)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PitchMultiplier.entries.forEach { pitch ->
+                    FilterChip(
+                        selected = input.pitchMultiplier == pitch,
+                        onClick = { onUpdateInput { it.copy(pitchMultiplier = pitch) } },
+                        label = { Text(pitch.label, style = MonoMetricStyle) },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("chip_pitch_${pitch.name.lowercase()}"),
+                    )
                 }
             }
         }
+    }
+}
 
-        // Card 2: Chemical & Margin Telemetry
+@Composable
+private fun BidSurfaceSelector(
+    selected: SurfaceType,
+    onSelect: (SurfaceType) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SurfaceType.entries.forEach { surface ->
+            FilterChip(
+                selected = selected == surface,
+                onClick = { onSelect(surface) },
+                label = { Text(surfaceLabel(surface), maxLines = 1) },
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("bid_surface_${surface.name.lowercase()}"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DecimalField(
+    value: String,
+    label: String,
+    tag: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        singleLine = true,
+        modifier = modifier.testTag(tag),
+    )
+}
+
+@Composable
+private fun BidTelemetryCard(result: AreaBidResult) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.bid_card_chemicals),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                MetricBox(
+                    label = stringResource(R.string.metric_effective_sqft),
+                    value = "${QuoteFormatter.formatNum(result.effectiveSqFt)} sq ft",
+                    tag = "txt_effective_sqft",
+                    modifier = Modifier.weight(1f),
+                )
+                MetricBox(
+                    label = stringResource(R.string.metric_mix_gallons),
+                    value = "${QuoteFormatter.formatNum(result.mixGallonsNeeded)} gal",
+                    tag = "txt_bid_mix_gallons",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                MetricBox(
+                    label = stringResource(R.string.readout_chem_cost),
+                    value = QuoteFormatter.formatUsd(result.chemicalCostUsd),
+                    tag = "txt_bid_chem_cost",
+                    modifier = Modifier.weight(1f),
+                )
+                MetricBox(
+                    label = stringResource(R.string.metric_gross_margin),
+                    value = "${QuoteFormatter.formatNum(result.grossMarginPercent)}%",
+                    tag = "txt_bid_gross_margin",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PackageStackCard(
+    selectedTier: BidPackageTier,
+    result: AreaBidResult,
+    isPro: Boolean,
+    onSelectTier: (BidPackageTier) -> Unit,
+    onSaveQuote: () -> Unit,
+    onShareSms: () -> Unit,
+    onExportCsv: () -> Unit,
+    onExportPdf: () -> Unit,
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(stringResource(R.string.bid_card_packages), style = MaterialTheme.typography.titleLarge)
+            PackageTierRow(
+                title = stringResource(R.string.tier_good),
+                price = QuoteFormatter.formatUsd(result.goodPriceUsd),
+                selected = selectedTier == BidPackageTier.GOOD,
+                tag = "card_tier_good",
+                onClick = { onSelectTier(BidPackageTier.GOOD) },
+            )
+            PackageTierRow(
+                title = stringResource(R.string.tier_better),
+                price = QuoteFormatter.formatUsd(result.betterPriceUsd),
+                selected = selectedTier == BidPackageTier.BETTER,
+                tag = "card_tier_better",
+                onClick = { onSelectTier(BidPackageTier.BETTER) },
+            )
+            PackageTierRow(
+                title = stringResource(R.string.tier_best),
+                price = QuoteFormatter.formatUsd(result.bestPriceUsd),
+                selected = selectedTier == BidPackageTier.BEST,
+                tag = "card_tier_best",
+                onClick = { onSelectTier(BidPackageTier.BEST) },
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Button(
+                    onClick = onSaveQuote,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 52.dp)
+                        .testTag("btn_save_quote"),
+                ) {
+                    Icon(Icons.Filled.Bookmark, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.btn_save_quote), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                OutlinedButton(
+                    onClick = onShareSms,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 52.dp)
+                        .testTag("btn_share_sms"),
+                ) {
+                    Icon(Icons.Filled.Share, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.btn_share_sms), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onExportCsv,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_export_csv"),
+                ) {
+                    Icon(Icons.Filled.Description, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.btn_export_csv), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                OutlinedButton(
+                    onClick = onExportPdf,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_export_pdf"),
+                ) {
+                    Icon(if (isPro) Icons.Filled.PictureAsPdf else Icons.Filled.Lock, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.btn_export_pdf), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SavedQuotesSection(
+    savedQuotes: List<WashQuoteEntity>,
+    onRequestDeleteQuote: (PendingDeleteTarget) -> Unit,
+) {
+    Text(
+        text = stringResource(R.string.section_saved_quotes),
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+    if (savedQuotes.isEmpty()) {
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("empty_quotes_state"),
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.bid_card_chemicals),
+                    text = stringResource(R.string.empty_quotes_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    MetricBox(
-                        label = stringResource(R.string.metric_effective_sqft),
-                        value = "${QuoteFormatter.formatNum(result.effectiveSqFt)} sq ft",
-                        tag = "txt_effective_sqft",
-                        modifier = Modifier.weight(1f),
-                    )
-                    MetricBox(
-                        label = stringResource(R.string.metric_mix_gallons),
-                        value = "${QuoteFormatter.formatNum(result.mixGallonsNeeded)} gal",
-                        tag = "txt_bid_mix_gallons",
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    MetricBox(
-                        label = stringResource(R.string.readout_chem_cost),
-                        value = QuoteFormatter.formatUsd(result.chemicalCostUsd),
-                        tag = "txt_bid_chem_cost",
-                        modifier = Modifier.weight(1f),
-                    )
-                    MetricBox(
-                        label = stringResource(R.string.metric_gross_margin),
-                        value = "${QuoteFormatter.formatNum(result.grossMarginPercent)}%",
-                        tag = "txt_bid_gross_margin",
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.empty_quotes_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
-
-        // Card 3: Good / Better / Best Package Stack
+        return
+    }
+    savedQuotes.forEach { quote ->
+        val subtitle = "${QuoteFormatter.formatNum(quote.effectiveSqFt)} sq ft · " +
+            "${QuoteFormatter.formatNum(quote.targetShPercent)}% SH · ${quote.selectedTierName}"
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("saved_quote_${quote.id}"),
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.bid_card_packages),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-
-                PackageTierRow(
-                    title = stringResource(R.string.tier_good),
-                    price = QuoteFormatter.formatUsd(result.goodPriceUsd),
-                    selected = input.selectedTier == BidPackageTier.GOOD,
-                    tag = "card_tier_good",
-                    onClick = { onSelectPackageTier(BidPackageTier.GOOD) },
-                )
-                PackageTierRow(
-                    title = stringResource(R.string.tier_better),
-                    price = QuoteFormatter.formatUsd(result.betterPriceUsd),
-                    selected = input.selectedTier == BidPackageTier.BETTER,
-                    tag = "card_tier_better",
-                    onClick = { onSelectPackageTier(BidPackageTier.BETTER) },
-                )
-                PackageTierRow(
-                    title = stringResource(R.string.tier_best),
-                    price = QuoteFormatter.formatUsd(result.bestPriceUsd),
-                    selected = input.selectedTier == BidPackageTier.BEST,
-                    tag = "card_tier_best",
-                    onClick = { onSelectPackageTier(BidPackageTier.BEST) },
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Button(
-                        onClick = onSaveQuote,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 52.dp)
-                            .testTag("btn_save_quote"),
-                    ) {
-                        Icon(Icons.Filled.Bookmark, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.btn_save_quote),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = { onShareSms(activeSurfaceName, activeTierName) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 52.dp)
-                            .testTag("btn_share_sms"),
-                    ) {
-                        Icon(Icons.Filled.Share, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.btn_share_sms),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    OutlinedButton(
-                        onClick = onExportCsv,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("btn_export_csv"),
-                    ) {
-                        Icon(Icons.Filled.Description, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.btn_export_csv),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = { onExportPdf(activeSurfaceName) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("btn_export_pdf"),
-                    ) {
-                        Icon(
-                            imageVector = if (isPro) Icons.Filled.PictureAsPdf else Icons.Filled.Lock,
-                            contentDescription = null,
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.btn_export_pdf),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-        }
-
-        // Saved Quotes History
-        Text(
-            text = stringResource(R.string.section_saved_quotes),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-
-        if (savedQuotes.isEmpty()) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                shape = RoundedCornerShape(16.dp),
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .testTag("empty_quotes_state"),
+                    .padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.empty_quotes_title),
+                        text = quote.clientLabel,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = stringResource(R.string.empty_quotes_body),
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            }
-        } else {
-            savedQuotes.forEach { quote ->
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-                    shape = RoundedCornerShape(14.dp),
+                Text(
+                    text = QuoteFormatter.formatUsd(quote.selectedPriceUsd),
+                    style = MonoMetricStyle,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                IconButton(
+                    onClick = {
+                        onRequestDeleteQuote(PendingDeleteTarget(quote.id, quote.clientLabel, true))
+                    },
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("saved_quote_${quote.id}"),
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_delete_quote_${quote.id}"),
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = quote.clientLabel,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = "${QuoteFormatter.formatNum(quote.effectiveSqFt)} sq ft · ${QuoteFormatter.formatNum(quote.targetShPercent)}% SH · ${quote.selectedTierName}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Text(
-                            text = QuoteFormatter.formatUsd(quote.selectedPriceUsd),
-                            style = MonoMetricStyle,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        IconButton(
-                            onClick = {
-                                onRequestDeleteQuote(
-                                    PendingDeleteTarget(
-                                        id = quote.id,
-                                        label = quote.clientLabel,
-                                        isQuote = true,
-                                    ),
-                                )
-                            },
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("btn_delete_quote_${quote.id}"),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Delete,
-                                contentDescription = stringResource(R.string.action_delete),
-                            )
-                        }
-                    }
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
                 }
             }
         }
-
-        Spacer(Modifier.height(16.dp))
     }
 }
 
@@ -612,18 +622,11 @@ private fun PackageTierRow(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
-            Text(
-                text = price,
-                style = MonoMetricStyle,
-            )
+            Text(text = price, style = MonoMetricStyle)
         }
     }
 }
 
 private fun trimDecimal(value: Double): String {
-    return if (value % 1.0 == 0.0) {
-        value.toInt().toString()
-    } else {
-        QuoteFormatter.formatNum(value)
-    }
+    return if (value % 1.0 == 0.0) value.toInt().toString() else QuoteFormatter.formatNum(value)
 }

@@ -81,83 +81,8 @@ fun ProPaywallSheet(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.WorkspacePremium,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    text = stringResource(R.string.paywall_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.paywall_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            if (isPro) {
-                Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(Icons.Filled.CheckCircle, contentDescription = null)
-                        Text(
-                            text = stringResource(R.string.paywall_active_notice),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                }
-            }
-
-            if (billing.hasPendingPurchase) {
-                Text(
-                    text = stringResource(R.string.paywall_pending_notice),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-
-            val yearly = billing.plans[BillingUiState.PRODUCT_PRO_YEARLY]
-            val monthly = billing.plans[BillingUiState.PRODUCT_PRO_MONTHLY]
-            val lifetime = billing.plans[BillingUiState.PRODUCT_PRO_LIFETIME]
-
-            PlanCard(
-                title = stringResource(R.string.plan_yearly_title),
-                price = "${yearly?.formattedPrice ?: "$24.99"} / yr",
-                highlighted = true,
-                tag = "btn_plan_yearly",
-                onClick = { onSelectPlan(BillingUiState.PRODUCT_PRO_YEARLY) },
-            )
-            PlanCard(
-                title = stringResource(R.string.plan_monthly_title),
-                price = "${monthly?.formattedPrice ?: "$3.99"} / mo",
-                highlighted = false,
-                tag = "btn_plan_monthly",
-                onClick = { onSelectPlan(BillingUiState.PRODUCT_PRO_MONTHLY) },
-            )
-            PlanCard(
-                title = stringResource(R.string.plan_lifetime_title),
-                price = lifetime?.formattedPrice ?: "$49.99",
-                highlighted = false,
-                tag = "btn_plan_lifetime",
-                onClick = { onSelectPlan(BillingUiState.PRODUCT_PRO_LIFETIME) },
-            )
-
+            PaywallHeader(isPro = isPro, hasPending = billing.hasPendingPurchase)
+            PaywallPlansColumn(billing = billing, onSelectPlan = onSelectPlan)
             OutlinedButton(
                 onClick = onRestorePurchases,
                 modifier = Modifier
@@ -169,7 +94,6 @@ fun ProPaywallSheet(
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.btn_restore_purchases))
             }
-
             if (BuildConfig.DEBUG) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -188,7 +112,6 @@ fun ProPaywallSheet(
                     )
                 }
             }
-
             if (!billing.statusMessage.isNullOrBlank()) {
                 Text(
                     text = billing.statusMessage,
@@ -196,10 +119,85 @@ fun ProPaywallSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-
             Spacer(Modifier.height(20.dp))
         }
     }
+}
+
+@Composable
+private fun PaywallHeader(isPro: Boolean, hasPending: Boolean) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(Icons.Filled.WorkspacePremium, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.paywall_title), style = MaterialTheme.typography.headlineSmall)
+    }
+    Text(
+        text = stringResource(R.string.paywall_subtitle),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (isPro) {
+        Surface(
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                modifier = Modifier.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(Icons.Filled.CheckCircle, contentDescription = null)
+                Text(
+                    text = stringResource(R.string.paywall_active_notice),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+    }
+    if (hasPending) {
+        Text(
+            text = stringResource(R.string.paywall_pending_notice),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+    }
+}
+
+@Composable
+private fun PaywallPlansColumn(
+    billing: BillingUiState,
+    onSelectPlan: (String) -> Unit,
+) {
+    val yearly = billing.plans[BillingUiState.PRODUCT_PRO_YEARLY]
+    val monthly = billing.plans[BillingUiState.PRODUCT_PRO_MONTHLY]
+    val lifetime = billing.plans[BillingUiState.PRODUCT_PRO_LIFETIME]
+
+    PlanCard(
+        title = stringResource(R.string.plan_yearly_title),
+        price = "${yearly?.formattedPrice ?: "$24.99"} / yr",
+        highlighted = true,
+        tag = "btn_plan_yearly",
+        onClick = { onSelectPlan(BillingUiState.PRODUCT_PRO_YEARLY) },
+    )
+    PlanCard(
+        title = stringResource(R.string.plan_monthly_title),
+        price = "${monthly?.formattedPrice ?: "$3.99"} / mo",
+        highlighted = false,
+        tag = "btn_plan_monthly",
+        onClick = { onSelectPlan(BillingUiState.PRODUCT_PRO_MONTHLY) },
+    )
+    PlanCard(
+        title = stringResource(R.string.plan_lifetime_title),
+        price = lifetime?.formattedPrice ?: "$49.99",
+        highlighted = false,
+        tag = "btn_plan_lifetime",
+        onClick = { onSelectPlan(BillingUiState.PRODUCT_PRO_LIFETIME) },
+    )
 }
 
 @Composable
@@ -239,16 +237,12 @@ private fun PlanCard(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
-            Text(
-                text = price,
-                style = MonoMetricStyle,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            Text(text = price, style = MonoMetricStyle, color = MaterialTheme.colorScheme.primary)
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun SettingsSheet(
     preferences: SoftMixPreferences,
@@ -258,15 +252,6 @@ fun SettingsSheet(
     onOpenPrivacyPolicy: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var shCostText by remember(preferences.shCostPerGal) {
-        mutableStateOf(QuoteFormatter.formatNum(preferences.shCostPerGal))
-    }
-    var surfCostText by remember(preferences.surfactantCostPerGal) {
-        mutableStateOf(QuoteFormatter.formatNum(preferences.surfactantCostPerGal))
-    }
-    var companyName by remember(preferences.companyName) { mutableStateOf(preferences.companyName) }
-    var companyPhone by remember(preferences.companyPhone) { mutableStateOf(preferences.companyPhone) }
-
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -276,125 +261,10 @@ fun SettingsSheet(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.settings_title),
-                style = MaterialTheme.typography.headlineSmall,
-            )
-
-            Text(
-                text = stringResource(R.string.settings_theme),
-                style = MaterialTheme.typography.labelLarge,
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                ThemeMode.entries.forEach { mode ->
-                    FilterChip(
-                        selected = preferences.themeMode == mode,
-                        onClick = { onUpdateAppearance(mode, preferences.useDynamicColor) },
-                        label = { Text(themeModeLabel(mode)) },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("chip_theme_${mode.name.lowercase()}"),
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_dynamic_color),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                Switch(
-                    checked = preferences.useDynamicColor,
-                    onCheckedChange = { onUpdateAppearance(preferences.themeMode, it) },
-                    modifier = Modifier.testTag("switch_dynamic_color"),
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.settings_chem_costs),
-                style = MaterialTheme.typography.labelLarge,
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                OutlinedTextField(
-                    value = shCostText,
-                    onValueChange = { raw ->
-                        shCostText = raw
-                        raw.toDoubleOrNull()?.let { shCost ->
-                            onUpdateChemicalPricing(
-                                preferences.sourceShPercent,
-                                shCost,
-                                preferences.surfactantCostPerGal,
-                            )
-                        }
-                    },
-                    label = { Text(stringResource(R.string.label_sh_cost_gal)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("input_sh_cost_gal"),
-                )
-                OutlinedTextField(
-                    value = surfCostText,
-                    onValueChange = { raw ->
-                        surfCostText = raw
-                        raw.toDoubleOrNull()?.let { surfCost ->
-                            onUpdateChemicalPricing(
-                                preferences.sourceShPercent,
-                                preferences.shCostPerGal,
-                                surfCost,
-                            )
-                        }
-                    },
-                    label = { Text(stringResource(R.string.label_surf_cost_gal)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("input_surf_cost_gal"),
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.settings_company_profile),
-                style = MaterialTheme.typography.labelLarge,
-            )
-            OutlinedTextField(
-                value = companyName,
-                onValueChange = {
-                    companyName = it
-                    onUpdateCompanyProfile(it, companyPhone)
-                },
-                label = { Text(stringResource(R.string.label_company_name)) },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("input_company_name"),
-            )
-            OutlinedTextField(
-                value = companyPhone,
-                onValueChange = {
-                    companyPhone = it
-                    onUpdateCompanyProfile(companyName, it)
-                },
-                label = { Text(stringResource(R.string.label_company_phone)) },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("input_company_phone"),
-            )
-
+            Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall)
+            ThemeSettingsSection(preferences = preferences, onUpdateAppearance = onUpdateAppearance)
+            ChemPricingSection(preferences = preferences, onUpdateChemicalPricing = onUpdateChemicalPricing)
+            CompanyProfileSection(preferences = preferences, onUpdateCompanyProfile = onUpdateCompanyProfile)
             OutlinedButton(
                 onClick = onOpenPrivacyPolicy,
                 modifier = Modifier
@@ -406,10 +276,132 @@ fun SettingsSheet(
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.btn_privacy_policy))
             }
-
             Spacer(Modifier.height(20.dp))
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ThemeSettingsSection(
+    preferences: SoftMixPreferences,
+    onUpdateAppearance: (ThemeMode, Boolean) -> Unit,
+) {
+    Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.labelLarge)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ThemeMode.entries.forEach { mode ->
+            FilterChip(
+                selected = preferences.themeMode == mode,
+                onClick = { onUpdateAppearance(mode, preferences.useDynamicColor) },
+                label = { Text(themeModeLabel(mode)) },
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("chip_theme_${mode.name.lowercase()}"),
+            )
+        }
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = stringResource(R.string.settings_dynamic_color),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(
+            checked = preferences.useDynamicColor,
+            onCheckedChange = { onUpdateAppearance(preferences.themeMode, it) },
+            modifier = Modifier.testTag("switch_dynamic_color"),
+        )
+    }
+}
+
+@Composable
+private fun ChemPricingSection(
+    preferences: SoftMixPreferences,
+    onUpdateChemicalPricing: (Double, Double, Double) -> Unit,
+) {
+    var shCostText by remember(preferences.shCostPerGal) {
+        mutableStateOf(QuoteFormatter.formatNum(preferences.shCostPerGal))
+    }
+    var surfCostText by remember(preferences.surfactantCostPerGal) {
+        mutableStateOf(QuoteFormatter.formatNum(preferences.surfactantCostPerGal))
+    }
+    Text(stringResource(R.string.settings_chem_costs), style = MaterialTheme.typography.labelLarge)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        OutlinedTextField(
+            value = shCostText,
+            onValueChange = { raw ->
+                shCostText = raw
+                raw.toDoubleOrNull()?.let { shCost ->
+                    onUpdateChemicalPricing(preferences.sourceShPercent, shCost, preferences.surfactantCostPerGal)
+                }
+            },
+            label = { Text(stringResource(R.string.label_sh_cost_gal)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true,
+            modifier = Modifier
+                .weight(1f)
+                .testTag("input_sh_cost_gal"),
+        )
+        OutlinedTextField(
+            value = surfCostText,
+            onValueChange = { raw ->
+                surfCostText = raw
+                raw.toDoubleOrNull()?.let { surfCost ->
+                    onUpdateChemicalPricing(preferences.sourceShPercent, preferences.shCostPerGal, surfCost)
+                }
+            },
+            label = { Text(stringResource(R.string.label_surf_cost_gal)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true,
+            modifier = Modifier
+                .weight(1f)
+                .testTag("input_surf_cost_gal"),
+        )
+    }
+}
+
+@Composable
+private fun CompanyProfileSection(
+    preferences: SoftMixPreferences,
+    onUpdateCompanyProfile: (String, String) -> Unit,
+) {
+    var companyName by remember(preferences.companyName) { mutableStateOf(preferences.companyName) }
+    var companyPhone by remember(preferences.companyPhone) { mutableStateOf(preferences.companyPhone) }
+    Text(stringResource(R.string.settings_company_profile), style = MaterialTheme.typography.labelLarge)
+    OutlinedTextField(
+        value = companyName,
+        onValueChange = {
+            companyName = it
+            onUpdateCompanyProfile(it, companyPhone)
+        },
+        label = { Text(stringResource(R.string.label_company_name)) },
+        singleLine = true,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("input_company_name"),
+    )
+    OutlinedTextField(
+        value = companyPhone,
+        onValueChange = {
+            companyPhone = it
+            onUpdateCompanyProfile(companyName, it)
+        },
+        label = { Text(stringResource(R.string.label_company_phone)) },
+        singleLine = true,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("input_company_phone"),
+    )
 }
 
 @OptIn(ExperimentalComposeUiApi::class)

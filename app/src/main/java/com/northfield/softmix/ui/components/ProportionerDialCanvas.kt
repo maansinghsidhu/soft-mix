@@ -24,7 +24,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -49,6 +51,14 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
+private data class DialColors(
+    val track: Color,
+    val tick: Color,
+    val needle: Color,
+    val innerRing: Color,
+    val majorTick: Color,
+)
+
 @Composable
 fun ProportionerDialCanvas(
     surface: SurfaceType,
@@ -63,34 +73,32 @@ fun ProportionerDialCanvas(
 ) {
     val haptic = LocalHapticFeedback.current
     var lastDetentStep by remember { mutableIntStateOf(-1) }
-
     val maxGaugeSh = 6.5f
-    val normalizedOutput = (outputShPercent.toFloat() / maxGaugeSh).coerceIn(0f, 1f)
     val animatedSweep by animateFloatAsState(
-        targetValue = normalizedOutput * 240f,
+        targetValue = (outputShPercent.toFloat() / maxGaugeSh).coerceIn(0f, 1f) * 240f,
         animationSpec = spring(dampingRatio = 0.78f, stiffness = 360f),
         label = "sh_arc_sweep",
     )
-
     val surfSweep by animateFloatAsState(
-        targetValue = ((surfactantOzPerGal.toFloat() / 3.0f).coerceIn(0f, 1f)) * 200f,
+        targetValue = (surfactantOzPerGal.toFloat() / 3.0f).coerceIn(0f, 1f) * 200f,
         animationSpec = spring(dampingRatio = 0.8f, stiffness = 360f),
         label = "surf_arc_sweep",
     )
-
-    val safeStartSweep = ((surface.minSafeShPercent.toFloat() / maxGaugeSh).coerceIn(0f, 1f)) * 240f
-    val safeEndSweep = ((surface.maxSafeShPercent.toFloat() / maxGaugeSh).coerceIn(0f, 1f)) * 240f
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
-    val tickColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
-    val needleColor = when (safetyStatus) {
-        SafetyStatus.CAUTION_HIGH, SafetyStatus.EXCEEDS_DOWNSTREAM_CAP -> MaterialTheme.colorScheme.error
-        SafetyStatus.UNDER_STRENGTH -> MaterialTheme.colorScheme.tertiary
-        SafetyStatus.SAFE_OPTIMAL -> DialHydroBlue
-    }
-    val innerRingColor = MaterialTheme.colorScheme.secondary
-    val centerDotColor = MaterialTheme.colorScheme.onSurface
-
-    val dialContentDesc = stringResource(R.string.readout_output_sh) + ": ${QuoteFormatter.formatNum(outputShPercent)}%"
+    val colors = DialColors(
+        track = MaterialTheme.colorScheme.surfaceVariant,
+        tick = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+        needle = when (safetyStatus) {
+            SafetyStatus.CAUTION_HIGH, SafetyStatus.EXCEEDS_DOWNSTREAM_CAP -> MaterialTheme.colorScheme.error
+            SafetyStatus.UNDER_STRENGTH -> MaterialTheme.colorScheme.tertiary
+            SafetyStatus.SAFE_OPTIMAL -> DialHydroBlue
+        },
+        innerRing = MaterialTheme.colorScheme.secondary,
+        majorTick = MaterialTheme.colorScheme.onSurface,
+    )
+    val safeStartSweep = (surface.minSafeShPercent.toFloat() / maxGaugeSh).coerceIn(0f, 1f) * 240f
+    val safeEndSweep = (surface.maxSafeShPercent.toFloat() / maxGaugeSh).coerceIn(0f, 1f) * 240f
+    val dialDesc = "${stringResource(R.string.readout_output_sh)}: " +
+        "${QuoteFormatter.formatNum(outputShPercent)}%"
 
     Box(
         modifier = modifier.size(248.dp),
@@ -100,175 +108,203 @@ fun ProportionerDialCanvas(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("dial_canvas")
-                .semantics { contentDescription = dialContentDesc }
-                .pointerInput(deliveryMethod) {
-                    detectTapGestures { offset ->
-                        val frac = angleFractionFromOffset(
-                            offset = offset,
-                            center = Offset(size.width / 2f, size.height / 2f),
-                        )
-                        if (frac != null) {
-                            val newVal = if (deliveryMethod == DeliveryMethod.PROPORTIONER_VALVE) {
-                                ((frac * 5.0) * 4.0).roundToInt() / 4.0
-                            } else {
-                                ((frac * 6.0) * 10.0).roundToInt() / 10.0
-                            }
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onDialValueChanged(newVal)
-                        }
-                    }
-                }
-                .pointerInput(deliveryMethod) {
-                    detectDragGestures { change, _ ->
-                        change.consume()
-                        val frac = angleFractionFromOffset(
-                            offset = change.position,
-                            center = Offset(size.width / 2f, size.height / 2f),
-                        )
-                        if (frac != null) {
-                            val detent = (frac * 20f).roundToInt()
-                            if (detent != lastDetentStep) {
-                                lastDetentStep = detent
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            }
-                            val newVal = if (deliveryMethod == DeliveryMethod.PROPORTIONER_VALVE) {
-                                ((frac * 5.0) * 4.0).roundToInt() / 4.0
-                            } else {
-                                ((frac * 6.0) * 10.0).roundToInt() / 10.0
-                            }
-                            onDialValueChanged(newVal)
-                        }
-                    }
-                },
+                .semantics { contentDescription = dialDesc }
+                .dialGestureModifier(
+                    deliveryMethod = deliveryMethod,
+                    haptic = haptic,
+                    lastDetentStep = { lastDetentStep },
+                    onUpdateDetent = { lastDetentStep = it },
+                    onDialValueChanged = onDialValueChanged,
+                ),
         ) {
-            val strokeOuter = 18.dp.toPx()
-            val strokeInner = 10.dp.toPx()
-            val pad = strokeOuter / 2f + 12.dp.toPx()
-            val arcSize = Size(size.width - pad * 2f, size.height - pad * 2f)
-            val topLeft = Offset(pad, pad)
-
-            // Outer track ring (240 deg)
-            drawArc(
-                color = trackColor,
-                startAngle = 150f,
-                sweepAngle = 240f,
-                useCenter = false,
-                topLeft = topLeft,
-                size = arcSize,
-                style = Stroke(width = strokeOuter, cap = StrokeCap.Round),
+            drawProportionerGauge(
+                colors = colors,
+                safeStartSweep = safeStartSweep,
+                safeEndSweep = safeEndSweep,
+                animatedSweep = animatedSweep,
+                surfSweep = surfSweep,
             )
+        }
+        DialCenterReadout(
+            outputShPercent = outputShPercent,
+            shDialPosition = shDialPosition,
+            waterDialPosition = waterDialPosition,
+        )
+    }
+}
 
-            // Substrate safe-zone highlight band (Safety Lime)
-            drawArc(
-                color = SafetyLimeBright.copy(alpha = 0.35f),
-                startAngle = 150f + safeStartSweep,
-                sweepAngle = (safeEndSweep - safeStartSweep).coerceAtLeast(8f),
-                useCenter = false,
-                topLeft = topLeft,
-                size = arcSize,
-                style = Stroke(width = strokeOuter + 4.dp.toPx(), cap = StrokeCap.Butt),
-            )
-
-            // Active SH output arc
-            drawArc(
-                color = needleColor,
-                startAngle = 150f,
-                sweepAngle = animatedSweep.coerceAtLeast(4f),
-                useCenter = false,
-                topLeft = topLeft,
-                size = arcSize,
-                style = Stroke(width = strokeOuter, cap = StrokeCap.Round),
-            )
-
-            // Inner surfactant metering ring (200 deg)
-            val innerInset = 24.dp.toPx()
-            val innerTopLeft = Offset(pad + innerInset, pad + innerInset)
-            val innerSize = Size(arcSize.width - innerInset * 2f, arcSize.height - innerInset * 2f)
-            drawArc(
-                color = trackColor.copy(alpha = 0.6f),
-                startAngle = 170f,
-                sweepAngle = 200f,
-                useCenter = false,
-                topLeft = innerTopLeft,
-                size = innerSize,
-                style = Stroke(width = strokeInner, cap = StrokeCap.Round),
-            )
-            drawArc(
-                color = innerRingColor,
-                startAngle = 170f,
-                sweepAngle = surfSweep.coerceAtLeast(4f),
-                useCenter = false,
-                topLeft = innerTopLeft,
-                size = innerSize,
-                style = Stroke(width = strokeInner, cap = StrokeCap.Round),
-            )
-
-            // 21 Calibrated radial ticks (0.0 .. 5.0 quarter-turn detents)
+private fun Modifier.dialGestureModifier(
+    deliveryMethod: DeliveryMethod,
+    haptic: HapticFeedback,
+    lastDetentStep: () -> Int,
+    onUpdateDetent: (Int) -> Unit,
+    onDialValueChanged: (Double) -> Unit,
+): Modifier = this
+    .pointerInput(deliveryMethod) {
+        detectTapGestures { offset ->
             val center = Offset(size.width / 2f, size.height / 2f)
-            val outerRadius = arcSize.width / 2f + strokeOuter / 2f + 2.dp.toPx()
-            for (i in 0..20) {
-                val angleDeg = 150f + (i / 20f) * 240f
-                val rad = angleDeg * (PI / 180.0)
-                val isMajor = i % 4 == 0
-                val innerR = outerRadius - if (isMajor) 10.dp.toPx() else 5.dp.toPx()
-                val startPt = Offset(
-                    x = center.x + (innerR * cos(rad)).toFloat(),
-                    y = center.y + (innerR * sin(rad)).toFloat(),
-                )
-                val endPt = Offset(
-                    x = center.x + (outerRadius * cos(rad)).toFloat(),
-                    y = center.y + (outerRadius * sin(rad)).toFloat(),
-                )
-                drawLine(
-                    color = if (isMajor) centerDotColor.copy(alpha = 0.7f) else tickColor,
-                    start = startPt,
-                    end = endPt,
-                    strokeWidth = if (isMajor) 2.5.dp.toPx() else 1.2.dp.toPx(),
-                    cap = StrokeCap.Round,
-                )
+            angleFractionFromOffset(offset, center)?.let { frac ->
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onDialValueChanged(mapFractionToValue(frac, deliveryMethod))
             }
-
-            // Interactive dial thumb knob
-            val thumbAngleRad = (150f + animatedSweep) * (PI / 180.0)
-            val ringRadius = arcSize.width / 2f
-            val thumbPos = Offset(
-                x = center.x + (ringRadius * cos(thumbAngleRad)).toFloat(),
-                y = center.y + (ringRadius * sin(thumbAngleRad)).toFloat(),
-            )
-            drawCircle(
-                color = Color.White,
-                radius = 9.dp.toPx(),
-                center = thumbPos,
-            )
-            drawCircle(
-                color = needleColor,
-                radius = 5.5.dp.toPx(),
-                center = thumbPos,
-            )
         }
-
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(horizontal = 24.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.readout_output_sh),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = "${QuoteFormatter.formatNum(outputShPercent)}%",
-                style = MonoMetricStyle.copy(fontSize = 32.sp, fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.testTag("dial_output_sh_pct"),
-            )
-            Text(
-                text = "SH ${QuoteFormatter.formatNum(shDialPosition)} · H2O ${QuoteFormatter.formatNum(waterDialPosition)}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
+    }
+    .pointerInput(deliveryMethod) {
+        detectDragGestures { change, _ ->
+            change.consume()
+            val center = Offset(size.width / 2f, size.height / 2f)
+            angleFractionFromOffset(change.position, center)?.let { frac ->
+                val detent = (frac * 20f).roundToInt()
+                if (detent != lastDetentStep()) {
+                    onUpdateDetent(detent)
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                }
+                onDialValueChanged(mapFractionToValue(frac, deliveryMethod))
+            }
         }
+    }
+
+private fun mapFractionToValue(frac: Float, deliveryMethod: DeliveryMethod): Double =
+    if (deliveryMethod == DeliveryMethod.PROPORTIONER_VALVE) {
+        ((frac * 5.0) * 4.0).roundToInt() / 4.0
+    } else {
+        ((frac * 6.0) * 10.0).roundToInt() / 10.0
+    }
+
+private fun DrawScope.drawProportionerGauge(
+    colors: DialColors,
+    safeStartSweep: Float,
+    safeEndSweep: Float,
+    animatedSweep: Float,
+    surfSweep: Float,
+) {
+    val strokeOuter = 18.dp.toPx()
+    val strokeInner = 10.dp.toPx()
+    val pad = strokeOuter / 2f + 12.dp.toPx()
+    val arcSize = Size(size.width - pad * 2f, size.height - pad * 2f)
+    val topLeft = Offset(pad, pad)
+
+    drawArc(
+        color = colors.track,
+        startAngle = 150f,
+        sweepAngle = 240f,
+        useCenter = false,
+        topLeft = topLeft,
+        size = arcSize,
+        style = Stroke(width = strokeOuter, cap = StrokeCap.Round),
+    )
+    drawArc(
+        color = SafetyLimeBright.copy(alpha = 0.35f),
+        startAngle = 150f + safeStartSweep,
+        sweepAngle = (safeEndSweep - safeStartSweep).coerceAtLeast(8f),
+        useCenter = false,
+        topLeft = topLeft,
+        size = arcSize,
+        style = Stroke(width = strokeOuter + 4.dp.toPx(), cap = StrokeCap.Butt),
+    )
+    drawArc(
+        color = colors.needle,
+        startAngle = 150f,
+        sweepAngle = animatedSweep.coerceAtLeast(4f),
+        useCenter = false,
+        topLeft = topLeft,
+        size = arcSize,
+        style = Stroke(width = strokeOuter, cap = StrokeCap.Round),
+    )
+
+    val innerInset = 24.dp.toPx()
+    val innerTopLeft = Offset(pad + innerInset, pad + innerInset)
+    val innerSize = Size(arcSize.width - innerInset * 2f, arcSize.height - innerInset * 2f)
+    drawArc(
+        color = colors.track.copy(alpha = 0.6f),
+        startAngle = 170f,
+        sweepAngle = 200f,
+        useCenter = false,
+        topLeft = innerTopLeft,
+        size = innerSize,
+        style = Stroke(width = strokeInner, cap = StrokeCap.Round),
+    )
+    drawArc(
+        color = colors.innerRing,
+        startAngle = 170f,
+        sweepAngle = surfSweep.coerceAtLeast(4f),
+        useCenter = false,
+        topLeft = innerTopLeft,
+        size = innerSize,
+        style = Stroke(width = strokeInner, cap = StrokeCap.Round),
+    )
+
+    drawTicksAndKnob(
+        colors = colors,
+        arcSize = arcSize,
+        strokeOuter = strokeOuter,
+        animatedSweep = animatedSweep,
+    )
+}
+
+private fun DrawScope.drawTicksAndKnob(
+    colors: DialColors,
+    arcSize: Size,
+    strokeOuter: Float,
+    animatedSweep: Float,
+) {
+    val center = Offset(size.width / 2f, size.height / 2f)
+    val outerRadius = arcSize.width / 2f + strokeOuter / 2f + 2.dp.toPx()
+    for (i in 0..20) {
+        val rad = (150f + (i / 20f) * 240f) * (PI / 180.0)
+        val isMajor = i % 4 == 0
+        val innerR = outerRadius - if (isMajor) 10.dp.toPx() else 5.dp.toPx()
+        drawLine(
+            color = if (isMajor) colors.majorTick.copy(alpha = 0.7f) else colors.tick,
+            start = Offset(center.x + (innerR * cos(rad)).toFloat(), center.y + (innerR * sin(rad)).toFloat()),
+            end = Offset(
+                center.x + (outerRadius * cos(rad)).toFloat(),
+                center.y + (outerRadius * sin(rad)).toFloat(),
+            ),
+            strokeWidth = if (isMajor) 2.5.dp.toPx() else 1.2.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+    }
+
+    val thumbRad = (150f + animatedSweep) * (PI / 180.0)
+    val ringRadius = arcSize.width / 2f
+    val thumbPos = Offset(
+        x = center.x + (ringRadius * cos(thumbRad)).toFloat(),
+        y = center.y + (ringRadius * sin(thumbRad)).toFloat(),
+    )
+    drawCircle(color = Color.White, radius = 9.dp.toPx(), center = thumbPos)
+    drawCircle(color = colors.needle, radius = 5.5.dp.toPx(), center = thumbPos)
+}
+
+@Composable
+private fun DialCenterReadout(
+    outputShPercent: Double,
+    shDialPosition: Double,
+    waterDialPosition: Double,
+) {
+    val dialSummary = "SH ${QuoteFormatter.formatNum(shDialPosition)} · " +
+        "H2O ${QuoteFormatter.formatNum(waterDialPosition)}"
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier.padding(horizontal = 24.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.readout_output_sh),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = "${QuoteFormatter.formatNum(outputShPercent)}%",
+            style = MonoMetricStyle.copy(fontSize = 32.sp, fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.testTag("dial_output_sh_pct"),
+        )
+        Text(
+            text = dialSummary,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 
@@ -278,7 +314,6 @@ private fun angleFractionFromOffset(offset: Offset, center: Offset): Float? {
     if (dx * dx + dy * dy < 400f) return null
     var deg = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat()
     if (deg < 0f) deg += 360f
-    // Map 150..360 -> 0..210, 0..30 -> 210..240
     val relative = when {
         deg >= 150f -> deg - 150f
         deg <= 30f -> deg + 210f

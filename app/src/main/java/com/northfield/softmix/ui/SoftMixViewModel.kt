@@ -23,10 +23,8 @@ import com.northfield.softmix.data.sync.CloudSyncState
 import com.northfield.softmix.domain.AreaBidInput
 import com.northfield.softmix.domain.AreaBidResult
 import com.northfield.softmix.domain.BidEstimatorEngine
-import com.northfield.softmix.domain.BidPackageTier
 import com.northfield.softmix.domain.DeliveryMethod
 import com.northfield.softmix.domain.DownstreamRatio
-import com.northfield.softmix.domain.PitchMultiplier
 import com.northfield.softmix.domain.ProportionerEngine
 import com.northfield.softmix.domain.ProportionerInput
 import com.northfield.softmix.domain.ProportionerResult
@@ -176,97 +174,33 @@ class SoftMixViewModel @JvmOverloads constructor(
         }
     }
 
-    fun selectSurface(surface: SurfaceType) {
-        draftFlow.update { state ->
-            val recommendedDial = ProportionerEngine.solveRecommendedShDial(
+    fun updateDialInput(transform: (ProportionerInput) -> ProportionerInput) {
+        draftFlow.update { it.copy(proportionerInput = transform(it.proportionerInput)) }
+    }
+
+    fun selectDialSurface(surface: SurfaceType) {
+        updateDialInput { prev ->
+            val recDial = ProportionerEngine.solveRecommendedShDial(
                 targetShPercent = surface.recommendedShPercent,
-                sourceShPercent = state.proportionerInput.sourceShPercent,
-                waterDialPosition = state.proportionerInput.waterDialPosition,
+                sourceShPercent = prev.sourceShPercent,
+                waterDialPosition = prev.waterDialPosition,
             )
-            state.copy(
-                proportionerInput = state.proportionerInput.copy(
-                    surface = surface,
-                    targetShPercent = surface.recommendedShPercent,
-                    shDialPosition = recommendedDial,
-                    surfactantOzPerGal = surface.defaultSurfactantOzPerGal,
-                ),
+            prev.copy(
+                surface = surface,
+                targetShPercent = surface.recommendedShPercent,
+                shDialPosition = recDial,
+                surfactantOzPerGal = surface.defaultSurfactantOzPerGal,
             )
-        }
-    }
-
-    fun selectDeliveryMethod(method: DeliveryMethod) {
-        draftFlow.update {
-            it.copy(proportionerInput = it.proportionerInput.copy(deliveryMethod = method))
-        }
-    }
-
-    fun updateSourceSh(percent: Double) {
-        draftFlow.update {
-            it.copy(
-                proportionerInput = it.proportionerInput.copy(
-                    sourceShPercent = percent.coerceIn(10.0, 12.5),
-                ),
-            )
-        }
-    }
-
-    fun updateShDial(position: Double) {
-        val clamped = position.coerceIn(0.0, 5.0)
-        draftFlow.update {
-            it.copy(proportionerInput = it.proportionerInput.copy(shDialPosition = clamped))
-        }
-    }
-
-    fun updateWaterDial(position: Double) {
-        val clamped = position.coerceIn(0.5, 5.0)
-        draftFlow.update {
-            it.copy(proportionerInput = it.proportionerInput.copy(waterDialPosition = clamped))
-        }
-    }
-
-    fun updateSurfactantOz(ozPerGal: Double) {
-        val clamped = ozPerGal.coerceIn(0.0, 4.0)
-        draftFlow.update {
-            it.copy(proportionerInput = it.proportionerInput.copy(surfactantOzPerGal = clamped))
-        }
-    }
-
-    fun updateTargetSh(percent: Double) {
-        draftFlow.update {
-            val maxSh = it.proportionerInput.sourceShPercent
-            it.copy(
-                proportionerInput = it.proportionerInput.copy(
-                    targetShPercent = percent.coerceIn(0.25, maxSh),
-                ),
-            )
-        }
-    }
-
-    fun updateBatchTankGallons(gallons: Double) {
-        draftFlow.update {
-            it.copy(
-                proportionerInput = it.proportionerInput.copy(
-                    batchTankGallons = gallons.coerceIn(5.0, 300.0),
-                ),
-            )
-        }
-    }
-
-    fun updateDownstreamRatio(ratio: DownstreamRatio) {
-        draftFlow.update {
-            it.copy(proportionerInput = it.proportionerInput.copy(downstreamRatio = ratio))
         }
     }
 
     fun snapToRecommendedDial() {
         val current = uiState.value
         val recDial = current.proportionerResult.recommendedShDial
-        draftFlow.update {
+        updateDialInput {
             it.copy(
-                proportionerInput = it.proportionerInput.copy(
-                    shDialPosition = recDial,
-                    targetShPercent = current.proportionerInput.surface.recommendedShPercent,
-                ),
+                shDialPosition = recDial,
+                targetShPercent = current.proportionerInput.surface.recommendedShPercent,
             )
         }
     }
@@ -289,57 +223,8 @@ class SoftMixViewModel @JvmOverloads constructor(
         }
     }
 
-    fun updateBidClientLabel(label: String) {
-        draftFlow.update { it.copy(bidInput = it.bidInput.copy(clientLabel = label.take(80))) }
-    }
-
-    fun selectBidSurface(surface: SurfaceType) {
-        draftFlow.update {
-            it.copy(
-                bidInput = it.bidInput.copy(
-                    surface = surface,
-                    targetShPercent = surface.recommendedShPercent,
-                    surfactantOzPerGal = surface.defaultSurfactantOzPerGal,
-                    ratePerSqFt = surface.defaultRatePerSqFt,
-                ),
-            )
-        }
-    }
-
-    fun updateBidLength(value: Double) {
-        draftFlow.update { it.copy(bidInput = it.bidInput.copy(lengthFt = value.coerceAtLeast(0.0))) }
-    }
-
-    fun updateBidWidth(value: Double) {
-        draftFlow.update { it.copy(bidInput = it.bidInput.copy(widthFt = value.coerceAtLeast(0.0))) }
-    }
-
-    fun updateBidDirectSqFt(value: Double) {
-        draftFlow.update { it.copy(bidInput = it.bidInput.copy(directSqFt = value.coerceAtLeast(0.0))) }
-    }
-
-    fun toggleDirectSqFt(useDirect: Boolean) {
-        draftFlow.update { it.copy(bidInput = it.bidInput.copy(useDirectSqFt = useDirect)) }
-    }
-
-    fun updateBidLinearFt(value: Double) {
-        draftFlow.update { it.copy(bidInput = it.bidInput.copy(linearFt = value.coerceAtLeast(0.0))) }
-    }
-
-    fun selectPitchMultiplier(pitch: PitchMultiplier) {
-        draftFlow.update { it.copy(bidInput = it.bidInput.copy(pitchMultiplier = pitch)) }
-    }
-
-    fun updateBidRatePerSqFt(rate: Double) {
-        draftFlow.update { it.copy(bidInput = it.bidInput.copy(ratePerSqFt = rate.coerceAtLeast(0.0))) }
-    }
-
-    fun updateMinimumCharge(minUsd: Double) {
-        draftFlow.update { it.copy(bidInput = it.bidInput.copy(minimumChargeUsd = minUsd.coerceAtLeast(0.0))) }
-    }
-
-    fun selectPackageTier(tier: BidPackageTier) {
-        draftFlow.update { it.copy(bidInput = it.bidInput.copy(selectedTier = tier)) }
+    fun updateBidInput(transform: (AreaBidInput) -> AreaBidInput) {
+        draftFlow.update { it.copy(bidInput = transform(it.bidInput)) }
     }
 
     fun saveCurrentQuote() {
@@ -368,12 +253,9 @@ class SoftMixViewModel @JvmOverloads constructor(
         )
         viewModelScope.launch {
             database.washQuoteDao().upsert(entity)
-            draftFlow.update { it.copy(toastMessage = "Quote saved (${QuoteFormatter.formatUsd(result.selectedPriceUsd)})") }
+            val priceLabel = QuoteFormatter.formatUsd(result.selectedPriceUsd)
+            draftFlow.update { it.copy(toastMessage = "Quote saved ($priceLabel)") }
         }
-    }
-
-    fun setShowSavePresetDialog(show: Boolean) {
-        draftFlow.update { it.copy(showSavePresetDialog = show) }
     }
 
     fun saveRigPreset(name: String, pinToWidget: Boolean = true) {
@@ -381,7 +263,9 @@ class SoftMixViewModel @JvmOverloads constructor(
         val input = current.proportionerInput
         val result = current.proportionerResult
         val presetId = UUID.randomUUID().toString()
-        val presetName = name.trim().ifBlank { "${input.surface.name} (${QuoteFormatter.formatNum(result.outputShPercent)}%)" }
+        val presetName = name.trim().ifBlank {
+            "${input.surface.name} (${QuoteFormatter.formatNum(result.outputShPercent)}%)"
+        }
         val entity = RigPresetEntity(
             id = presetId,
             name = presetName,
@@ -405,10 +289,7 @@ class SoftMixViewModel @JvmOverloads constructor(
                 syncWidgetFromPreset(entity)
             }
             draftFlow.update {
-                it.copy(
-                    showSavePresetDialog = false,
-                    toastMessage = "Saved preset: $presetName",
-                )
+                it.copy(showSavePresetDialog = false, toastMessage = "Saved preset: $presetName")
             }
         }
     }
@@ -422,7 +303,8 @@ class SoftMixViewModel @JvmOverloads constructor(
     }
 
     fun loadPresetToDial(preset: RigPresetEntity) {
-        val surface = SurfaceType.entries.firstOrNull { it.name == preset.surfaceName } ?: SurfaceType.VINYL_SIDING
+        val surface = SurfaceType.entries.firstOrNull { it.name == preset.surfaceName }
+            ?: SurfaceType.VINYL_SIDING
         val method = DeliveryMethod.entries.firstOrNull { it.name == preset.deliveryMethodName }
             ?: DeliveryMethod.PROPORTIONER_VALVE
         val ratio = DownstreamRatio.entries.firstOrNull { it.name == preset.downstreamRatioName }
@@ -450,7 +332,8 @@ class SoftMixViewModel @JvmOverloads constructor(
         val dialSummary = "Dial ${QuoteFormatter.formatNum(preset.shDialPosition)} / " +
             "${QuoteFormatter.formatNum(preset.waterDialPosition)} · " +
             "${QuoteFormatter.formatNum(preset.surfactantOzPerGal)} oz/gal"
-        val ratioLabel = DownstreamRatio.entries.firstOrNull { it.name == preset.downstreamRatioName }?.label ?: "10:1"
+        val ratioLabel = DownstreamRatio.entries
+            .firstOrNull { it.name == preset.downstreamRatioName }?.label ?: "10:1"
         val mixRatio = "$ratioLabel · ${QuoteFormatter.formatNum(preset.sourceShPercent)}% src"
         settingsStore.updateWidgetSummary(
             rigTitle = preset.name,
@@ -461,12 +344,21 @@ class SoftMixViewModel @JvmOverloads constructor(
         SoftMixRigWidget.refreshAll(getApplication())
     }
 
-    fun requestDelete(target: PendingDeleteTarget) {
-        draftFlow.update { it.copy(pendingDelete = target) }
-    }
-
-    fun cancelDelete() {
-        draftFlow.update { it.copy(pendingDelete = null) }
+    fun manageDialogs(
+        showSettings: Boolean? = null,
+        showPaywall: Boolean? = null,
+        showSavePreset: Boolean? = null,
+        pendingDelete: PendingDeleteTarget? = null,
+        clearDelete: Boolean = false,
+    ) {
+        draftFlow.update { prev ->
+            prev.copy(
+                showSettingsSheet = showSettings ?: prev.showSettingsSheet,
+                showPaywallSheet = showPaywall ?: prev.showPaywallSheet,
+                showSavePresetDialog = showSavePreset ?: prev.showSavePresetDialog,
+                pendingDelete = if (clearDelete) null else pendingDelete ?: prev.pendingDelete,
+            )
+        }
     }
 
     fun confirmDelete() {
@@ -499,12 +391,7 @@ class SoftMixViewModel @JvmOverloads constructor(
                 createdAtEpochMs = System.currentTimeMillis(),
             )
             database.aiAdvisoryDao().upsert(entity)
-            draftFlow.update {
-                it.copy(
-                    isAnalyzingPhoto = false,
-                    activeReport = report,
-                )
-            }
+            draftFlow.update { it.copy(isAnalyzingPhoto = false, activeReport = report) }
         }
     }
 
@@ -527,84 +414,84 @@ class SoftMixViewModel @JvmOverloads constructor(
         }
     }
 
-    fun signInWithGoogle(activity: Activity) {
-        viewModelScope.launch {
-            cloudSyncManager.signInWithGoogle(activity)
-        }
-    }
-
-    fun signOutCloud() {
-        cloudSyncManager.signOut()
-    }
-
-    fun syncCloudNow() {
-        val current = uiState.value
-        if (!current.isPro) {
-            setShowPaywallSheet(true)
+    fun handleCloudAction(
+        activity: Activity? = null,
+        signOut: Boolean = false,
+        syncNow: Boolean = false,
+    ) {
+        if (signOut) {
+            cloudSyncManager.signOut()
             return
         }
-        viewModelScope.launch {
-            val result = cloudSyncManager.syncRecords(
-                presets = current.presets,
-                quotes = current.quotes,
-                advisories = current.advisories,
-                companyName = current.preferences.companyName,
-            )
-            if (result.isSuccess) {
-                settingsStore.updateLastSynced(System.currentTimeMillis())
+        if (activity != null) {
+            viewModelScope.launch { cloudSyncManager.signInWithGoogle(activity) }
+            return
+        }
+        if (syncNow) {
+            val current = uiState.value
+            if (!current.isPro) {
+                manageDialogs(showPaywall = true)
+                return
+            }
+            viewModelScope.launch {
+                val res = cloudSyncManager.syncRecords(
+                    presets = current.presets,
+                    quotes = current.quotes,
+                    advisories = current.advisories,
+                    companyName = current.preferences.companyName,
+                )
+                if (res.isSuccess) {
+                    settingsStore.updateLastSynced(System.currentTimeMillis())
+                }
             }
         }
     }
 
-    fun buildShareSmsIntent(surfaceLabel: String, tierLabel: String): Intent {
-        val current = uiState.value
-        val summary = QuoteFormatter.formatSmsSummary(
-            companyName = current.preferences.companyName,
-            clientLabel = current.bidInput.clientLabel,
-            surfaceLabel = surfaceLabel,
-            tierLabel = tierLabel,
-            bid = current.bidResult,
-            targetShPercent = current.bidInput.targetShPercent,
-        )
-        return exporter.shareTextIntent(summary, "Wash Estimate — $surfaceLabel")
-    }
-
-    fun exportCsvAndShare(onIntentReady: (Intent) -> Unit) {
-        val current = uiState.value
-        viewModelScope.launch {
-            val file = exporter.writeCsvExport(current.quotes)
-            onIntentReady(exporter.shareFileIntent(file, "text/csv", "SoftMix Quotes CSV"))
-        }
-    }
-
-    fun exportPdfAndShare(
-        surfaceLabel: String,
+    fun shareQuoteOrExport(
+        mode: ExportMode,
+        surfaceLabel: String = "",
+        tierLabel: String = "",
         onIntentReady: (Intent) -> Unit,
     ) {
         val current = uiState.value
-        if (!current.isPro) {
-            setShowPaywallSheet(true)
-            return
-        }
-        viewModelScope.launch {
-            val file = exporter.generateQuotePdf(
-                companyName = current.preferences.companyName,
-                companyPhone = current.preferences.companyPhone,
-                clientLabel = current.bidInput.clientLabel,
-                surfaceLabel = surfaceLabel,
-                pitchLabel = current.bidInput.pitchMultiplier.label,
-                targetShPercent = current.bidInput.targetShPercent,
-                bid = current.bidResult,
-            )
-            onIntentReady(exporter.shareFileIntent(file, "application/pdf", "Wash Proposal PDF"))
-        }
-    }
-
-    fun exportJsonBackupAndShare(onIntentReady: (Intent) -> Unit) {
-        val current = uiState.value
-        viewModelScope.launch {
-            val file = exporter.writeJsonBackup(current.presets, current.quotes)
-            onIntentReady(exporter.shareFileIntent(file, "application/json", "SoftMix Backup JSON"))
+        when (mode) {
+            ExportMode.SMS -> {
+                val summary = QuoteFormatter.formatSmsSummary(
+                    companyName = current.preferences.companyName,
+                    clientLabel = current.bidInput.clientLabel,
+                    surfaceLabel = surfaceLabel,
+                    tierLabel = tierLabel,
+                    bid = current.bidResult,
+                    targetShPercent = current.bidInput.targetShPercent,
+                )
+                onIntentReady(exporter.shareTextIntent(summary, "Wash Estimate — $surfaceLabel"))
+            }
+            ExportMode.CSV -> viewModelScope.launch {
+                val file = exporter.writeCsvExport(current.quotes)
+                onIntentReady(exporter.shareFileIntent(file, "text/csv", "SoftMix Quotes CSV"))
+            }
+            ExportMode.PDF -> {
+                if (!current.isPro) {
+                    manageDialogs(showPaywall = true)
+                    return
+                }
+                viewModelScope.launch {
+                    val file = exporter.generateQuotePdf(
+                        companyName = current.preferences.companyName,
+                        companyPhone = current.preferences.companyPhone,
+                        clientLabel = current.bidInput.clientLabel,
+                        surfaceLabel = surfaceLabel,
+                        pitchLabel = current.bidInput.pitchMultiplier.label,
+                        targetShPercent = current.bidInput.targetShPercent,
+                        bid = current.bidResult,
+                    )
+                    onIntentReady(exporter.shareFileIntent(file, "application/pdf", "Wash Proposal PDF"))
+                }
+            }
+            ExportMode.JSON -> viewModelScope.launch {
+                val file = exporter.writeJsonBackup(current.presets, current.quotes)
+                onIntentReady(exporter.shareFileIntent(file, "application/json", "SoftMix Backup JSON"))
+            }
         }
     }
 
@@ -612,17 +499,10 @@ class SoftMixViewModel @JvmOverloads constructor(
         viewModelScope.launch {
             exporter.parseJsonBackup(uri)
                 .onSuccess { bundle ->
-                    if (bundle.presets.isNotEmpty()) {
-                        database.rigPresetDao().upsertAll(bundle.presets)
-                    }
-                    if (bundle.quotes.isNotEmpty()) {
-                        database.washQuoteDao().upsertAll(bundle.quotes)
-                    }
-                    draftFlow.update {
-                        it.copy(
-                            toastMessage = "Imported ${bundle.presets.size} rigs & ${bundle.quotes.size} quotes",
-                        )
-                    }
+                    if (bundle.presets.isNotEmpty()) database.rigPresetDao().upsertAll(bundle.presets)
+                    if (bundle.quotes.isNotEmpty()) database.washQuoteDao().upsertAll(bundle.quotes)
+                    val msg = "Imported ${bundle.presets.size} rigs & ${bundle.quotes.size} quotes"
+                    draftFlow.update { it.copy(toastMessage = msg) }
                 }
                 .onFailure { err ->
                     draftFlow.update { it.copy(toastMessage = err.message ?: "Import failed") }
@@ -630,46 +510,59 @@ class SoftMixViewModel @JvmOverloads constructor(
         }
     }
 
-    fun setShowSettingsSheet(show: Boolean) {
-        draftFlow.update { it.copy(showSettingsSheet = show) }
-    }
-
-    fun setShowPaywallSheet(show: Boolean) {
-        draftFlow.update { it.copy(showPaywallSheet = show) }
-    }
-
-    fun updateAppearance(themeMode: ThemeMode, useDynamicColor: Boolean) {
+    fun updateSettings(
+        themeMode: ThemeMode? = null,
+        useDynamicColor: Boolean? = null,
+        sourceSh: Double? = null,
+        shCost: Double? = null,
+        surfCost: Double? = null,
+        companyName: String? = null,
+        companyPhone: String? = null,
+    ) {
+        val prev = uiState.value.preferences
         viewModelScope.launch {
-            settingsStore.updateAppearance(themeMode, useDynamicColor)
+            if (themeMode != null || useDynamicColor != null) {
+                settingsStore.updateAppearance(
+                    themeMode ?: prev.themeMode,
+                    useDynamicColor ?: prev.useDynamicColor,
+                )
+            }
+            if (sourceSh != null || shCost != null || surfCost != null) {
+                val resolvedSrc = sourceSh ?: prev.sourceShPercent
+                settingsStore.updateChemicalPricing(
+                    resolvedSrc,
+                    shCost ?: prev.shCostPerGal,
+                    surfCost ?: prev.surfactantCostPerGal,
+                )
+                updateDialInput { it.copy(sourceShPercent = resolvedSrc.coerceIn(10.0, 12.5)) }
+            }
+            if (companyName != null || companyPhone != null) {
+                settingsStore.updateCompanyProfile(
+                    companyName ?: prev.companyName,
+                    companyPhone ?: prev.companyPhone,
+                )
+            }
         }
     }
 
-    fun updateChemicalPricing(sourceSh: Double, shCost: Double, surfCost: Double) {
-        viewModelScope.launch {
-            settingsStore.updateChemicalPricing(sourceSh, shCost, surfCost)
+    fun handleBillingAction(
+        activity: Activity? = null,
+        productId: String? = null,
+        restore: Boolean = false,
+        debugPreview: Boolean? = null,
+    ) {
+        if (debugPreview != null) {
+            billingManager.setDebugPreviewEnabled(debugPreview)
+            viewModelScope.launch { settingsStore.setDebugProPreview(debugPreview) }
+            return
         }
-        updateSourceSh(sourceSh)
-    }
-
-    fun updateCompanyProfile(name: String, phone: String) {
-        viewModelScope.launch {
-            settingsStore.updateCompanyProfile(name, phone)
+        if (restore) {
+            billingManager.restorePurchases()
+            return
         }
-    }
-
-    fun setDebugProPreview(enabled: Boolean) {
-        billingManager.setDebugPreviewEnabled(enabled)
-        viewModelScope.launch {
-            settingsStore.setDebugProPreview(enabled)
+        if (activity != null && productId != null) {
+            billingManager.launchPurchase(activity, productId)
         }
-    }
-
-    fun launchBillingPurchase(activity: Activity, productId: String) {
-        billingManager.launchPurchase(activity, productId)
-    }
-
-    fun restorePurchases() {
-        billingManager.restorePurchases()
     }
 
     fun clearToast() {
@@ -679,6 +572,13 @@ class SoftMixViewModel @JvmOverloads constructor(
     override fun onCleared() {
         super.onCleared()
         billingManager.endConnection()
+    }
+
+    enum class ExportMode {
+        SMS,
+        CSV,
+        PDF,
+        JSON,
     }
 
     private data class PersistedSnapshot(

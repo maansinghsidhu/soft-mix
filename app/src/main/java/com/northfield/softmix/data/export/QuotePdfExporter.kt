@@ -106,8 +106,10 @@ class QuotePdfExporter(
         y += 18f
         canvas.drawText("Surface: $surfaceLabel ($pitchLabel pitch/elevation)", 40f, y, bodyPaint)
         y += 18f
+        val summaryLine = "Effective Area: ${QuoteFormatter.formatNum(bid.effectiveSqFt)} sq ft  |  " +
+            "Mix Target: ${QuoteFormatter.formatNum(targetShPercent)}% SH"
         canvas.drawText(
-            "Effective Area: ${QuoteFormatter.formatNum(bid.effectiveSqFt)} sq ft  |  Mix Target: ${QuoteFormatter.formatNum(targetShPercent)}% SH",
+            summaryLine,
             40f,
             y,
             monoPaint,
@@ -116,16 +118,48 @@ class QuotePdfExporter(
         y += 36f
         canvas.drawText("GOOD / BETTER / BEST PACKAGES", 40f, y, sectionPaint)
         y += 20f
-        drawTierRow(canvas, 40f, y, "GOOD — Standard Soft-Wash & Rinse", QuoteFormatter.formatUsd(bid.goodPriceUsd), accentPaint, bodyPaint, monoPaint)
+        drawTierRow(
+            canvas,
+            40f,
+            y,
+            "GOOD — Standard Soft-Wash & Rinse",
+            QuoteFormatter.formatUsd(bid.goodPriceUsd),
+            accentPaint,
+            bodyPaint,
+            monoPaint,
+        )
         y += 54f
-        drawTierRow(canvas, 40f, y, "BETTER — Wash + Post-Treat & Glass Rinse", QuoteFormatter.formatUsd(bid.betterPriceUsd), accentPaint, bodyPaint, monoPaint)
+        drawTierRow(
+            canvas,
+            40f,
+            y,
+            "BETTER — Wash + Post-Treat & Glass Rinse",
+            QuoteFormatter.formatUsd(bid.betterPriceUsd),
+            accentPaint,
+            bodyPaint,
+            monoPaint,
+        )
         y += 54f
-        drawTierRow(canvas, 40f, y, "BEST — Full Restore + Rust/Oil Spot & Seal Prep", QuoteFormatter.formatUsd(bid.bestPriceUsd), limePaint, bodyPaint, monoPaint)
+        drawTierRow(
+            canvas,
+            40f,
+            y,
+            "BEST — Full Restore + Rust/Oil Spot & Seal Prep",
+            QuoteFormatter.formatUsd(bid.bestPriceUsd),
+            limePaint,
+            bodyPaint,
+            monoPaint,
+        )
 
         y += 72f
         canvas.drawText("TERMS & LANDSCAPE PROTECTION", 40f, y, sectionPaint)
         y += 20f
-        canvas.drawText("1. Surrounding plants are pre-watered and post-rinsed for organic safety.", 40f, y, bodyPaint)
+        canvas.drawText(
+            "1. Surrounding plants are pre-watered and post-rinsed for organic safety.",
+            40f,
+            y,
+            bodyPaint,
+        )
         y += 18f
         canvas.drawText("2. Estimate valid for 30 days. Water spigot access required on site.", 40f, y, bodyPaint)
 

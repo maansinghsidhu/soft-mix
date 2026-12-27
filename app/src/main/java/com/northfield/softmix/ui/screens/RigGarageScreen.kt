@@ -57,14 +57,6 @@ fun RigGarageScreen(
     onImportJsonBackup: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val totalRevenue = quotes.sumOf { it.selectedPriceUsd }
-    val totalChem = quotes.sumOf { it.chemicalCostUsd }
-    val avgMargin = if (quotes.isNotEmpty()) {
-        quotes.map { it.grossMarginPercent }.average()
-    } else {
-        0.0
-    }
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -72,224 +64,235 @@ fun RigGarageScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            text = stringResource(R.string.section_margin_ledger),
-            style = MaterialTheme.typography.titleLarge,
+        Text(stringResource(R.string.section_margin_ledger), style = MaterialTheme.typography.titleLarge)
+        MarginLedgerCard(
+            quotes = quotes,
+            onExportJsonBackup = onExportJsonBackup,
+            onImportJsonBackup = onImportJsonBackup,
         )
-
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    LedgerStat(
-                        label = stringResource(R.string.ledger_total_revenue),
-                        value = QuoteFormatter.formatUsd(totalRevenue),
-                        tag = "txt_ledger_revenue",
-                        modifier = Modifier.weight(1f),
-                    )
-                    LedgerStat(
-                        label = stringResource(R.string.ledger_total_chem),
-                        value = QuoteFormatter.formatUsd(totalChem),
-                        tag = "txt_ledger_chem",
-                        modifier = Modifier.weight(1f),
-                    )
-                    LedgerStat(
-                        label = stringResource(R.string.ledger_avg_margin),
-                        value = "${QuoteFormatter.formatNum(avgMargin)}%",
-                        tag = "txt_ledger_margin",
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    OutlinedButton(
-                        onClick = onExportJsonBackup,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("btn_export_json"),
-                    ) {
-                        Icon(Icons.Filled.CloudUpload, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.btn_export_json),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = onImportJsonBackup,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("btn_import_json"),
-                    ) {
-                        Icon(Icons.Filled.CloudDownload, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.btn_import_json),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-        }
-
         Text(
             text = stringResource(R.string.section_rig_presets),
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(top = 4.dp),
         )
+        RigPresetsSection(
+            presets = presets,
+            onPinWidget = onPinWidget,
+            onLoadPreset = onLoadPreset,
+            onRequestDeletePreset = onRequestDeletePreset,
+        )
+        Spacer(Modifier.height(16.dp))
+    }
+}
 
-        if (presets.isEmpty()) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("empty_rigs_state"),
+@Composable
+private fun MarginLedgerCard(
+    quotes: List<WashQuoteEntity>,
+    onExportJsonBackup: () -> Unit,
+    onImportJsonBackup: () -> Unit,
+) {
+    val totalRevenue = quotes.sumOf { it.selectedPriceUsd }
+    val totalChem = quotes.sumOf { it.chemicalCostUsd }
+    val avgMargin = if (quotes.isNotEmpty()) quotes.map { it.grossMarginPercent }.average() else 0.0
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.empty_rigs_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = stringResource(R.string.empty_rigs_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                LedgerStat(
+                    label = stringResource(R.string.ledger_total_revenue),
+                    value = QuoteFormatter.formatUsd(totalRevenue),
+                    tag = "txt_ledger_revenue",
+                    modifier = Modifier.weight(1f),
+                )
+                LedgerStat(
+                    label = stringResource(R.string.ledger_total_chem),
+                    value = QuoteFormatter.formatUsd(totalChem),
+                    tag = "txt_ledger_chem",
+                    modifier = Modifier.weight(1f),
+                )
+                LedgerStat(
+                    label = stringResource(R.string.ledger_avg_margin),
+                    value = "${QuoteFormatter.formatNum(avgMargin)}%",
+                    tag = "txt_ledger_margin",
+                    modifier = Modifier.weight(1f),
+                )
             }
-        } else {
-            presets.forEach { preset ->
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(
-                        width = if (preset.isPinnedToWidget) 2.dp else 1.dp,
-                        color = if (preset.isPinnedToWidget) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
-                        },
-                    ),
-                    shape = RoundedCornerShape(16.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onExportJsonBackup,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("rig_preset_${preset.id}"),
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_export_json"),
                 ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = preset.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    text = "${QuoteFormatter.formatNum(preset.targetShPercent)}% SH · " +
-                                        "Dial ${QuoteFormatter.formatNum(preset.shDialPosition)}/" +
-                                        "${QuoteFormatter.formatNum(preset.waterDialPosition)} · " +
-                                        "${QuoteFormatter.formatNum(preset.surfactantOzPerGal)} oz/gal",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            IconButton(
-                                onClick = {
-                                    onRequestDeletePreset(
-                                        PendingDeleteTarget(
-                                            id = preset.id,
-                                            label = preset.name,
-                                            isQuote = false,
-                                        ),
-                                    )
-                                },
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("btn_delete_preset_${preset.id}"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Delete,
-                                    contentDescription = stringResource(R.string.action_delete),
-                                )
-                            }
-                        }
-
-                        if (preset.isPinnedToWidget) {
-                            AssistChip(
-                                onClick = { onPinWidget(preset) },
-                                leadingIcon = { Icon(Icons.Filled.Widgets, contentDescription = null) },
-                                label = { Text(stringResource(R.string.badge_widget_pinned)) },
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            OutlinedButton(
-                                onClick = { onPinWidget(preset) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 48.dp)
-                                    .testTag("btn_pin_preset_${preset.id}"),
-                            ) {
-                                Icon(Icons.Filled.PushPin, contentDescription = null)
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(R.string.btn_pin_widget),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            Button(
-                                onClick = { onLoadPreset(preset) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 48.dp)
-                                    .testTag("btn_load_preset_${preset.id}"),
-                            ) {
-                                Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(R.string.btn_load_preset),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
+                    Icon(Icons.Filled.CloudUpload, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.btn_export_json), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                OutlinedButton(
+                    onClick = onImportJsonBackup,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_import_json"),
+                ) {
+                    Icon(Icons.Filled.CloudDownload, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.btn_import_json), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
+    }
+}
 
-        Spacer(Modifier.height(16.dp))
+@Composable
+private fun RigPresetsSection(
+    presets: List<RigPresetEntity>,
+    onPinWidget: (RigPresetEntity) -> Unit,
+    onLoadPreset: (RigPresetEntity) -> Unit,
+    onRequestDeletePreset: (PendingDeleteTarget) -> Unit,
+) {
+    if (presets.isEmpty()) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("empty_rigs_state"),
+        ) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.empty_rigs_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stringResource(R.string.empty_rigs_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        return
+    }
+    presets.forEach { preset ->
+        RigPresetCard(
+            preset = preset,
+            onPinWidget = { onPinWidget(preset) },
+            onLoadPreset = { onLoadPreset(preset) },
+            onDelete = { onRequestDeletePreset(PendingDeleteTarget(preset.id, preset.name, false)) },
+        )
+    }
+}
+
+@Composable
+private fun RigPresetCard(
+    preset: RigPresetEntity,
+    onPinWidget: () -> Unit,
+    onLoadPreset: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val summary = "${QuoteFormatter.formatNum(preset.targetShPercent)}% SH · " +
+        "Dial ${QuoteFormatter.formatNum(preset.shDialPosition)}/" +
+        "${QuoteFormatter.formatNum(preset.waterDialPosition)} · " +
+        "${QuoteFormatter.formatNum(preset.surfactantOzPerGal)} oz/gal"
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(
+            width = if (preset.isPinnedToWidget) 2.dp else 1.dp,
+            color = if (preset.isPinnedToWidget) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+            },
+        ),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("rig_preset_${preset.id}"),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = preset.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(
+                    onClick = onDelete,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_delete_preset_${preset.id}"),
+                ) {
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
+                }
+            }
+            if (preset.isPinnedToWidget) {
+                AssistChip(
+                    onClick = onPinWidget,
+                    leadingIcon = { Icon(Icons.Filled.Widgets, contentDescription = null) },
+                    label = { Text(stringResource(R.string.badge_widget_pinned)) },
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onPinWidget,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_pin_preset_${preset.id}"),
+                ) {
+                    Icon(Icons.Filled.PushPin, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.btn_pin_widget), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Button(
+                    onClick = onLoadPreset,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_load_preset_${preset.id}"),
+                ) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.btn_load_preset), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
     }
 }
 

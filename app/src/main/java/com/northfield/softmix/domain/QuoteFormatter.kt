@@ -20,7 +20,10 @@ object QuoteFormatter {
             appendLine("Surface: $surfaceLabel (${formatNum(bid.effectiveSqFt)} sq ft)")
             appendLine("Package: $tierLabel — ${formatUsd(bid.selectedPriceUsd)}")
             appendLine("Target Mix: ${formatNum(targetShPercent)}% SH (${formatNum(bid.mixGallonsNeeded)} gal mix)")
-            appendLine("Good: ${formatUsd(bid.goodPriceUsd)} | Better: ${formatUsd(bid.betterPriceUsd)} | Best: ${formatUsd(bid.bestPriceUsd)}")
+            val good = formatUsd(bid.goodPriceUsd)
+            val better = formatUsd(bid.betterPriceUsd)
+            val best = formatUsd(bid.bestPriceUsd)
+            appendLine("Good: $good | Better: $better | Best: $best")
         }.trim()
     }
 
