@@ -3,7 +3,6 @@ package com.northfield.softmix.domain
 import java.util.Locale
 
 object QuoteFormatter {
-
     fun formatSmsSummary(
         companyName: String,
         clientLabel: String,

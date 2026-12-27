@@ -10,7 +10,6 @@ import com.northfield.softmix.ui.SoftMixRoot
 import com.northfield.softmix.ui.SoftMixViewModel
 
 class MainActivity : ComponentActivity() {
-
     private val viewModel: SoftMixViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -5,7 +5,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CsvSanitizerAndFormatterTest {
-
     @Test
     fun `escapes spreadsheet formula injection prefixes`() {
         assertEquals("'=CMD()", CsvSanitizer.escapeCell("=CMD()"))

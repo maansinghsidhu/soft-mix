@@ -5,7 +5,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BidEstimatorEngineTest {
-
     @Test
     fun `calculates rectangular plus linear area with pitch multiplier and packages`() {
         val input = AreaBidInput(

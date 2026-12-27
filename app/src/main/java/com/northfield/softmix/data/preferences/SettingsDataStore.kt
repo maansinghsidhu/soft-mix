@@ -41,7 +41,6 @@ data class SoftMixPreferences(
 )
 
 class SettingsDataStore(context: Context) {
-
     private val store = context.applicationContext.softMixDataStore
 
     val preferencesFlow: Flow<SoftMixPreferences> = store.data

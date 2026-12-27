@@ -24,7 +24,6 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class SoftMixDatabaseAndFallbackTest {
-
     private lateinit var context: Context
     private lateinit var database: SoftMixDatabase
 

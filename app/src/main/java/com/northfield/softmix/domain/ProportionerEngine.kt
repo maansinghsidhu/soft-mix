@@ -3,7 +3,6 @@ package com.northfield.softmix.domain
 import kotlin.math.roundToInt
 
 object ProportionerEngine {
-
     private const val MIN_SOURCE_SH = 5.0
     private const val MAX_SOURCE_SH = 15.0
     private const val DIAL_MAX = 5.0

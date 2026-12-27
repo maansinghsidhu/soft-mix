@@ -32,7 +32,6 @@ import com.northfield.softmix.data.preferences.SettingsDataStore
 import com.northfield.softmix.data.preferences.SoftMixPreferences
 
 class SoftMixRigWidget : GlanceAppWidget() {
-
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val prefs = SettingsDataStore(context).getSnapshot()
         val appTitle = context.getString(R.string.app_name)

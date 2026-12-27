@@ -4,7 +4,6 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 object BidEstimatorEngine {
-
     private const val LINEAR_EQUIV_WIDTH_FT = 4.0
     private const val OZ_PER_GALLON = 128.0
 

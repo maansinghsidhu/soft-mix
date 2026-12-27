@@ -9,7 +9,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ThemeContrastTest {
-
     @Test
     fun `light color scheme meets wcag aa 4_5 contrast across all text pairs`() {
         verifySchemeContrast("Light", SoftMixLightColorScheme)

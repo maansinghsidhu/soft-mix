@@ -1,7 +1,6 @@
 package com.northfield.softmix.domain
 
 object CsvSanitizer {
-
     const val MAX_IMPORT_BYTES: Int = 512_000
     const val MAX_IMPORT_ROWS: Int = 500
 

@@ -5,7 +5,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProportionerEngineTest {
-
     @Test
     fun `proportioner valve calculates sh water surfactant and safety for vinyl`() {
         val input = ProportionerInput(
