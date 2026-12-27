@@ -82,6 +82,44 @@ data class SoftMixUiState(
         get() = billing.isProActive || (BuildConfig.DEBUG && preferences.debugProPreview)
 }
 
+private const val KEY_TAB = "draft_tab"
+private const val KEY_PROP = "draft_prop"
+private const val KEY_BID = "draft_bid"
+private const val KEY_REPORT = "draft_report"
+
+private data class DraftState(
+    val activeTab: SoftMixTab = SoftMixTab.DIAL,
+    val proportionerInput: ProportionerInput = ProportionerInput(),
+    val bidInput: AreaBidInput = AreaBidInput(),
+    val activeReport: StainSafetyReport? = null,
+    val isAnalyzingPhoto: Boolean = false,
+    val showSettingsSheet: Boolean = false,
+    val showPaywallSheet: Boolean = false,
+    val showSavePresetDialog: Boolean = false,
+    val pendingDelete: PendingDeleteTarget? = null,
+    val toastMessage: String? = null,
+)
+
+private fun restoreDraft(handle: SavedStateHandle, codec: Json): DraftState {
+    val tabName = handle.get<String>(KEY_TAB)
+    val tab = SoftMixTab.entries.firstOrNull { it.name == tabName } ?: SoftMixTab.DIAL
+    val prop = handle.get<String>(KEY_PROP)?.let {
+        runCatching { codec.decodeFromString<ProportionerInput>(it) }.getOrNull()
+    } ?: ProportionerInput()
+    val bid = handle.get<String>(KEY_BID)?.let {
+        runCatching { codec.decodeFromString<AreaBidInput>(it) }.getOrNull()
+    } ?: AreaBidInput()
+    val report = handle.get<String>(KEY_REPORT)?.let {
+        runCatching { codec.decodeFromString<StainSafetyReport>(it) }.getOrNull()
+    }
+    return DraftState(
+        activeTab = tab,
+        proportionerInput = prop,
+        bidInput = bid,
+        activeReport = report,
+    )
+}
+
 class SoftMixViewModel @JvmOverloads constructor(
     application: Application,
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
@@ -94,40 +132,7 @@ class SoftMixViewModel @JvmOverloads constructor(
 ) : AndroidViewModel(application) {
     private val json = Json { ignoreUnknownKeys = true }
 
-    private data class DraftState(
-        val activeTab: SoftMixTab = SoftMixTab.DIAL,
-        val proportionerInput: ProportionerInput = ProportionerInput(),
-        val bidInput: AreaBidInput = AreaBidInput(),
-        val activeReport: StainSafetyReport? = null,
-        val isAnalyzingPhoto: Boolean = false,
-        val showSettingsSheet: Boolean = false,
-        val showPaywallSheet: Boolean = false,
-        val showSavePresetDialog: Boolean = false,
-        val pendingDelete: PendingDeleteTarget? = null,
-        val toastMessage: String? = null,
-    )
-
-    private val draftFlow = MutableStateFlow(restoreDraft())
-
-    private fun restoreDraft(): DraftState {
-        val tabName = savedStateHandle.get<String>(KEY_TAB)
-        val tab = SoftMixTab.entries.firstOrNull { it.name == tabName } ?: SoftMixTab.DIAL
-        val prop = savedStateHandle.get<String>(KEY_PROP)?.let {
-            runCatching { json.decodeFromString<ProportionerInput>(it) }.getOrNull()
-        } ?: ProportionerInput()
-        val bid = savedStateHandle.get<String>(KEY_BID)?.let {
-            runCatching { json.decodeFromString<AreaBidInput>(it) }.getOrNull()
-        } ?: AreaBidInput()
-        val report = savedStateHandle.get<String>(KEY_REPORT)?.let {
-            runCatching { json.decodeFromString<StainSafetyReport>(it) }.getOrNull()
-        }
-        return DraftState(
-            activeTab = tab,
-            proportionerInput = prop,
-            bidInput = bid,
-            activeReport = report,
-        )
-    }
+    private val draftFlow = MutableStateFlow(restoreDraft(savedStateHandle, json))
 
     private fun updateDraft(transform: (DraftState) -> DraftState) {
         draftFlow.update { prev ->
@@ -186,7 +191,16 @@ class SoftMixViewModel @JvmOverloads constructor(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = SoftMixUiState(),
+        initialValue = draftFlow.value.let { d ->
+            SoftMixUiState(
+                activeTab = d.activeTab,
+                proportionerInput = d.proportionerInput,
+                proportionerResult = ProportionerEngine.calculate(d.proportionerInput),
+                bidInput = d.bidInput,
+                bidResult = BidEstimatorEngine.calculate(d.bidInput),
+                activeReport = d.activeReport,
+            )
+        },
     )
 
     init {
@@ -646,11 +660,4 @@ class SoftMixViewModel @JvmOverloads constructor(
         val advisories: List<AiAdvisoryEntity>,
         val prefs: SoftMixPreferences,
     )
-
-    private companion object {
-        const val KEY_TAB = "draft_tab"
-        const val KEY_PROP = "draft_prop"
-        const val KEY_BID = "draft_bid"
-        const val KEY_REPORT = "draft_report"
-    }
 }
