@@ -101,7 +101,7 @@ fun ProportionerDialCanvas(
         "${QuoteFormatter.formatNum(outputShPercent)}%"
 
     Box(
-        modifier = modifier.size(224.dp),
+        modifier = modifier.size(236.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(
@@ -212,7 +212,7 @@ private fun DrawScope.drawProportionerGauge(
         style = Stroke(width = strokeOuter, cap = StrokeCap.Round),
     )
 
-    val innerInset = 24.dp.toPx()
+    val innerInset = 18.dp.toPx()
     val innerTopLeft = Offset(pad + innerInset, pad + innerInset)
     val innerSize = Size(arcSize.width - innerInset * 2f, arcSize.height - innerInset * 2f)
     drawArc(
@@ -296,8 +296,9 @@ private fun DialCenterReadout(
         )
         Text(
             text = "${QuoteFormatter.formatNum(outputShPercent)}%",
-            style = MonoMetricStyle.copy(fontSize = 32.sp, fontWeight = FontWeight.Bold),
+            style = MonoMetricStyle.copy(fontSize = 26.sp, fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
             modifier = Modifier.testTag("dial_output_sh_pct"),
         )
         Text(

@@ -1,7 +1,7 @@
 # SoftMix R8 Full-Mode Proguard Rules
 
-# Kotlinx Serialization
--keepattributes *Annotation*, InnerClasses
+# Kotlinx Serialization (Signature required for generic List/Map fields under R8 fullMode)
+-keepattributes *Annotation*, InnerClasses, Signature
 -dontnote kotlinx.serialization.AnnotationsKt
 -keepclassmembers class kotlinx.serialization.json.** {
     *** Companion;
@@ -17,8 +17,11 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
-# Room Database Entities, DAOs, and Schema
--keep class * extends androidx.room.RoomDatabase
+# Room Database Entities, DAOs, Constructors & Generated Impl
+-keep class * extends androidx.room.RoomDatabase {
+    <init>();
+}
+-keep class com.northfield.softmix.data.local.**_Impl { *; }
 -keep @androidx.room.Entity class com.northfield.softmix.** { *; }
 -keep @androidx.room.Dao interface com.northfield.softmix.** { *; }
 

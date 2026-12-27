@@ -1,0 +1,51 @@
+appId: com.northfield.softmix
+---
+- launchApp:
+    clearState: false
+- tapOn:
+    id: "nav_dial"
+- scrollUntilVisible:
+    element:
+      id: "btn_save_rig_preset"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "btn_save_rig_preset"
+- assertVisible:
+    id: "input_preset_name"
+- tapOn:
+    id: "input_preset_name"
+- eraseText: 40
+- inputText: "Truck 1 Vinyl"
+- hideKeyboard
+- tapOn:
+    id: "btn_confirm_save_preset"
+- tapOn:
+    id: "nav_rigs"
+- scrollUntilVisible:
+    element:
+      text: "Truck 1 Vinyl"
+    direction: DOWN
+    timeout: 10000
+- assertVisible:
+    text: "Truck 1 Vinyl"
+- tapOn:
+    id: "nav_ai_sync"
+- tapOn:
+    id: "btn_sample_analysis"
+- assertVisible:
+    id: "card_ai_report"
+- scrollUntilVisible:
+    element:
+      id: "btn_apply_ai_sh"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_apply_ai_sh"
+- assertVisible:
+    id: "dial_canvas"
+- tapOn:
+    id: "btn_open_paywall"
+- assertVisible:
+    id: "btn_plan_yearly"
+- takeScreenshot: "03-rig-preset-and-pro"

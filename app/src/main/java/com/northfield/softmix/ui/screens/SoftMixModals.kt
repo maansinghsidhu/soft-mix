@@ -39,7 +39,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -326,10 +326,10 @@ private fun ChemPricingSection(
     preferences: SoftMixPreferences,
     onUpdateChemicalPricing: (Double, Double, Double) -> Unit,
 ) {
-    var shCostText by remember(preferences.shCostPerGal) {
+    var shCostText by rememberSaveable {
         mutableStateOf(QuoteFormatter.formatNum(preferences.shCostPerGal))
     }
-    var surfCostText by remember(preferences.surfactantCostPerGal) {
+    var surfCostText by rememberSaveable {
         mutableStateOf(QuoteFormatter.formatNum(preferences.surfactantCostPerGal))
     }
     Text(stringResource(R.string.settings_chem_costs), style = MaterialTheme.typography.labelLarge)
@@ -375,8 +375,8 @@ private fun CompanyProfileSection(
     preferences: SoftMixPreferences,
     onUpdateCompanyProfile: (String, String) -> Unit,
 ) {
-    var companyName by remember(preferences.companyName) { mutableStateOf(preferences.companyName) }
-    var companyPhone by remember(preferences.companyPhone) { mutableStateOf(preferences.companyPhone) }
+    var companyName by rememberSaveable { mutableStateOf(preferences.companyName) }
+    var companyPhone by rememberSaveable { mutableStateOf(preferences.companyPhone) }
     Text(stringResource(R.string.settings_company_profile), style = MaterialTheme.typography.labelLarge)
     OutlinedTextField(
         value = companyName,
@@ -411,9 +411,10 @@ fun SavePresetDialog(
     onSave: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var name by remember(defaultName) { mutableStateOf(defaultName) }
+    var name by rememberSaveable { mutableStateOf(defaultName) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = {
             Text(
                 text = stringResource(R.string.dialog_save_preset_title),
@@ -466,6 +467,7 @@ fun ConfirmDeleteDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = {
             Text(
                 text = stringResource(R.string.dialog_confirm_delete_title),

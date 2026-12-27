@@ -19,10 +19,10 @@ import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,7 +56,7 @@ fun AdvisorSyncScreen(
     onPickPhoto: () -> Unit,
     onRunSampleAnalysis: () -> Unit,
     onApplyAiSh: (Double) -> Unit,
-    onCloudAction: (signIn: Boolean, sync: Boolean, signOut: Boolean) -> Unit,
+    onCloudAction: (signIn: Boolean, sync: Boolean, signOut: Boolean, deleteCloud: Boolean) -> Unit,
     onOpenPaywall: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -76,9 +77,10 @@ fun AdvisorSyncScreen(
         CloudSyncCard(
             cloudSync = cloudSync,
             isPro = isPro,
-            onGoogleSignIn = { onCloudAction(true, false, false) },
-            onSyncNow = { onCloudAction(false, true, false) },
-            onSignOut = { onCloudAction(false, false, true) },
+            onGoogleSignIn = { onCloudAction(true, false, false, false) },
+            onSyncNow = { onCloudAction(false, true, false, false) },
+            onSignOut = { onCloudAction(false, false, true, false) },
+            onDeleteCloud = { onCloudAction(false, false, false, true) },
             onOpenPaywall = onOpenPaywall,
         )
         Spacer(Modifier.height(16.dp))
@@ -129,7 +131,7 @@ private fun AiAdvisorCard(
                 ) {
                     Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_pick_photo), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.btn_pick_photo), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onRunSampleAnalysis,
@@ -141,7 +143,7 @@ private fun AiAdvisorCard(
                 ) {
                     Icon(Icons.Filled.Science, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_sample_analysis), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.btn_sample_analysis), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             if (isAnalyzing) {
@@ -172,18 +174,21 @@ private fun AiReportCardContent(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            AssistChip(
-                onClick = {},
-                label = {
-                    Text(
-                        text = if (report.isLiveAi) {
-                            stringResource(R.string.badge_live_gemini)
-                        } else {
-                            stringResource(R.string.badge_offline_preview)
-                        },
-                    )
-                },
-            )
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                shape = RoundedCornerShape(8.dp),
+            ) {
+                Text(
+                    text = if (report.isLiveAi) {
+                        stringResource(R.string.badge_live_gemini)
+                    } else {
+                        stringResource(R.string.badge_offline_preview)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
             ReportField(stringResource(R.string.label_stain_category), report.stainCategory)
             ReportField(stringResource(R.string.label_detected_substrate), report.detectedSubstrate)
             ReportField(stringResource(R.string.label_safe_sh_range), report.safeShRangeLabel, mono = true)
@@ -229,6 +234,7 @@ private fun CloudSyncCard(
     onGoogleSignIn: () -> Unit,
     onSyncNow: () -> Unit,
     onSignOut: () -> Unit,
+    onDeleteCloud: () -> Unit,
     onOpenPaywall: () -> Unit,
 ) {
     Card(
@@ -305,6 +311,23 @@ private fun CloudSyncCard(
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.btn_sign_out))
                     }
+                }
+                TextButton(
+                    onClick = onDeleteCloud,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("btn_delete_cloud_data"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.DeleteForever,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.action_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 }
             }
         }
