@@ -31,7 +31,7 @@ appId: com.northfield.softmix
     start: "8%, 28%"
     end: "8%, 82%"
 - tapOn:
-    id: "mode_downstream"
+    id: "mode_downstream_injector"
 - swipe:
     start: "50%, 82%"
     end: "50%, 45%"
