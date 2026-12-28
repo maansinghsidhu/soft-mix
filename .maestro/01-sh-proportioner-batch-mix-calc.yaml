@@ -25,13 +25,16 @@ appId: com.northfield.softmix
 - assertVisible:
     id: "txt_sh_gallons"
 - swipe:
-    start: "50%, 28%"
-    end: "50%, 82%"
+    start: "8%, 28%"
+    end: "8%, 82%"
 - swipe:
-    start: "50%, 28%"
-    end: "50%, 82%"
+    start: "8%, 28%"
+    end: "8%, 82%"
 - tapOn:
     id: "mode_downstream"
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 45%"
 - tapOn:
     id: "chip_ratio_15"
 - takeScreenshot: "01-sh-proportioner-dial"
