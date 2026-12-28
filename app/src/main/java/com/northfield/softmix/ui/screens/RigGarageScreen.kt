@@ -140,7 +140,7 @@ private fun MarginLedgerCard(
                 ) {
                     Icon(Icons.Filled.CloudUpload, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_export_json), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.btn_export_json), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onImportJsonBackup,
@@ -151,7 +151,7 @@ private fun MarginLedgerCard(
                 ) {
                     Icon(Icons.Filled.CloudDownload, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_import_json), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.btn_import_json), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -278,7 +278,7 @@ private fun RigPresetCard(
                 ) {
                     Icon(Icons.Filled.PushPin, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_pin_widget), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.btn_pin_widget), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 Button(
                     onClick = onLoadPreset,
@@ -289,7 +289,7 @@ private fun RigPresetCard(
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_load_preset), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.btn_load_preset), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -313,13 +313,14 @@ private fun LedgerStat(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = value,
                 style = MonoMetricStyle,
                 color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
                 modifier = Modifier.testTag(tag),
             )
         }

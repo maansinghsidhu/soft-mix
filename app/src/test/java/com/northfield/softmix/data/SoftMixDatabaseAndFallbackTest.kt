@@ -1,16 +1,23 @@
 package com.northfield.softmix.data
 
+import android.app.Application
 import android.content.Context
+import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.softmix.data.ai.SubstrateStainAdvisor
 import com.northfield.softmix.data.billing.BillingUiState
+import com.northfield.softmix.data.billing.SoftMixBillingManager
+import com.northfield.softmix.data.export.QuotePdfExporter
 import com.northfield.softmix.data.local.RigPresetEntity
 import com.northfield.softmix.data.local.SoftMixDatabase
 import com.northfield.softmix.data.local.WashQuoteEntity
 import com.northfield.softmix.data.preferences.SettingsDataStore
 import com.northfield.softmix.data.preferences.ThemeMode
+import com.northfield.softmix.data.sync.CloudSyncManager
 import com.northfield.softmix.domain.SurfaceType
+import com.northfield.softmix.ui.SoftMixTab
+import com.northfield.softmix.ui.SoftMixViewModel
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -117,10 +124,43 @@ class SoftMixDatabaseAndFallbackTest {
     }
 
     @Test
-    fun `billing default catalog contains all three commercial skus`() {
+    fun `billing default catalog contains all three commercial skus and tracks pending separately`() {
         val defaults = BillingUiState.defaultPlanMap()
         assertTrue(defaults.containsKey(BillingUiState.PRODUCT_PRO_MONTHLY))
         assertTrue(defaults.containsKey(BillingUiState.PRODUCT_PRO_YEARLY))
         assertTrue(defaults.containsKey(BillingUiState.PRODUCT_PRO_LIFETIME))
+        val pendingState = BillingUiState(hasPendingSub = true, hasPendingInApp = false)
+        assertTrue(pendingState.hasPendingPurchase)
+    }
+
+    @Test
+    fun `viewmodel restores tab and bid input across SavedStateHandle recreation`() {
+        val app = context as Application
+        val handle = SavedStateHandle()
+        val firstVm = SoftMixViewModel(
+            application = app,
+            savedStateHandle = handle,
+            database = database,
+            settingsStore = SettingsDataStore(app),
+            billingManager = SoftMixBillingManager(app),
+            stainAdvisor = SubstrateStainAdvisor(app),
+            cloudSyncManager = CloudSyncManager(app),
+            exporter = QuotePdfExporter(app),
+        )
+        firstVm.selectTab(SoftMixTab.BID)
+        firstVm.updateBidInput { it.copy(clientLabel = "Pinecrest Roof") }
+
+        val restoredVm = SoftMixViewModel(
+            application = app,
+            savedStateHandle = handle,
+            database = database,
+            settingsStore = SettingsDataStore(app),
+            billingManager = SoftMixBillingManager(app),
+            stainAdvisor = SubstrateStainAdvisor(app),
+            cloudSyncManager = CloudSyncManager(app),
+            exporter = QuotePdfExporter(app),
+        )
+        assertEquals(SoftMixTab.BID, restoredVm.uiState.value.activeTab)
+        assertEquals("Pinecrest Roof", restoredVm.uiState.value.bidInput.clientLabel)
     }
 }

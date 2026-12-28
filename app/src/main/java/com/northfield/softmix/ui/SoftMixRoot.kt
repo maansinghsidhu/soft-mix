@@ -136,7 +136,9 @@ fun SoftMixRoot(
                     onImportJson = { importJsonLauncher.launch(arrayOf("application/json", "text/plain")) },
                     onGoogleSignIn = { if (activity != null) viewModel.handleCloudAction(activity = activity) },
                     onLaunchShare = { intent, title ->
-                        context.startActivity(Intent.createChooser(intent, title))
+                        runCatching {
+                            context.startActivity(Intent.createChooser(intent, title))
+                        }
                     },
                 )
             }
@@ -147,7 +149,9 @@ fun SoftMixRoot(
             activity = activity,
             viewModel = viewModel,
             onOpenPrivacy = {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
+                }
             },
         )
     }
@@ -213,11 +217,12 @@ private fun SoftMixTabBody(
             onPickPhoto = onPickPhoto,
             onRunSampleAnalysis = { viewModel.analyzePhoto(null) },
             onApplyAiSh = viewModel::applyAiRecommendedSh,
-            onCloudAction = { signIn, sync, signOut ->
+            onCloudAction = { signIn, sync, signOut, deleteCloud ->
                 when {
                     signIn -> onGoogleSignIn()
                     sync -> viewModel.handleCloudAction(syncNow = true)
                     signOut -> viewModel.handleCloudAction(signOut = true)
+                    deleteCloud -> viewModel.handleCloudAction(requestDeleteCloud = true)
                 }
             },
             onOpenPaywall = { viewModel.manageDialogs(showPaywall = true) },

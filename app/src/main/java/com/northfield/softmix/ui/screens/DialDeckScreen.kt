@@ -433,7 +433,7 @@ private fun DialActionRow(
             Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.btn_save_rig_preset),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -448,7 +448,7 @@ private fun DialActionRow(
             Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.btn_send_to_bid),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -599,7 +599,7 @@ private fun TelemetryTile(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(

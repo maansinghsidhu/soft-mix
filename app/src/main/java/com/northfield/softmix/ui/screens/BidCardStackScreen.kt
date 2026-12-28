@@ -38,9 +38,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -160,12 +161,16 @@ private fun AreaFieldsGroup(
     input: AreaBidInput,
     onUpdateInput: ((AreaBidInput) -> AreaBidInput) -> Unit,
 ) {
-    var lengthText by remember(input.lengthFt) { mutableStateOf(trimDecimal(input.lengthFt)) }
-    var widthText by remember(input.widthFt) { mutableStateOf(trimDecimal(input.widthFt)) }
-    var directSqFtText by remember(input.directSqFt) { mutableStateOf(trimDecimal(input.directSqFt)) }
-    var linearText by remember(input.linearFt) { mutableStateOf(trimDecimal(input.linearFt)) }
-    var rateText by remember(input.ratePerSqFt) { mutableStateOf(QuoteFormatter.formatNum(input.ratePerSqFt)) }
-    var minText by remember(input.minimumChargeUsd) { mutableStateOf(trimDecimal(input.minimumChargeUsd)) }
+    var lengthText by rememberSaveable { mutableStateOf(trimDecimal(input.lengthFt)) }
+    var widthText by rememberSaveable { mutableStateOf(trimDecimal(input.widthFt)) }
+    var directSqFtText by rememberSaveable { mutableStateOf(trimDecimal(input.directSqFt)) }
+    var linearText by rememberSaveable { mutableStateOf(trimDecimal(input.linearFt)) }
+    var rateText by rememberSaveable { mutableStateOf(QuoteFormatter.formatNum(input.ratePerSqFt)) }
+    var minText by rememberSaveable { mutableStateOf(trimDecimal(input.minimumChargeUsd)) }
+
+    LaunchedEffect(input.surface) {
+        rateText = QuoteFormatter.formatNum(input.ratePerSqFt)
+    }
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -428,7 +433,7 @@ private fun PackageStackCard(
                 ) {
                     Icon(Icons.Filled.Bookmark, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_save_quote), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.btn_save_quote), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onShareSms,
@@ -439,7 +444,7 @@ private fun PackageStackCard(
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_share_sms), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.btn_share_sms), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             Row(
@@ -455,7 +460,7 @@ private fun PackageStackCard(
                 ) {
                     Icon(Icons.Filled.Description, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_export_csv), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.btn_export_csv), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onExportPdf,
@@ -466,7 +471,7 @@ private fun PackageStackCard(
                 ) {
                     Icon(if (isPro) Icons.Filled.PictureAsPdf else Icons.Filled.Lock, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_export_pdf), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.btn_export_pdf), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -577,7 +582,7 @@ private fun MetricBox(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(

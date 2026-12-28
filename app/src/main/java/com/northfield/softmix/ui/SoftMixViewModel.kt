@@ -2,10 +2,13 @@ package com.northfield.softmix.ui
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.northfield.softmix.BuildConfig
 import com.northfield.softmix.data.ai.StainSafetyReport
 import com.northfield.softmix.data.ai.SubstrateStainAdvisor
 import com.northfield.softmix.data.billing.BillingUiState
@@ -39,6 +42,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 enum class SoftMixTab {
     DIAL,
@@ -51,6 +56,7 @@ data class PendingDeleteTarget(
     val id: String,
     val label: String,
     val isQuote: Boolean,
+    val isCloudAccount: Boolean = false,
 )
 
 data class SoftMixUiState(
@@ -74,11 +80,70 @@ data class SoftMixUiState(
     val toastMessage: String? = null,
 ) {
     val isPro: Boolean
-        get() = billing.isProActive || preferences.debugProPreview
+        get() = billing.isProActive || (BuildConfig.DEBUG && preferences.debugProPreview)
+}
+
+private const val KEY_TAB = "draft_tab"
+private const val KEY_PROP = "draft_prop"
+private const val KEY_BID = "draft_bid"
+private const val KEY_REPORT = "draft_report"
+
+private data class DraftState(
+    val activeTab: SoftMixTab = SoftMixTab.DIAL,
+    val proportionerInput: ProportionerInput = ProportionerInput(),
+    val bidInput: AreaBidInput = AreaBidInput(),
+    val activeReport: StainSafetyReport? = null,
+    val isAnalyzingPhoto: Boolean = false,
+    val showSettingsSheet: Boolean = false,
+    val showPaywallSheet: Boolean = false,
+    val showSavePresetDialog: Boolean = false,
+    val pendingDelete: PendingDeleteTarget? = null,
+    val toastMessage: String? = null,
+)
+
+private fun restoreDraft(handle: SavedStateHandle, codec: Json): DraftState {
+    val tabName = handle.get<String>(KEY_TAB)
+    val tab = SoftMixTab.entries.firstOrNull { it.name == tabName } ?: SoftMixTab.DIAL
+    val prop = handle.get<String>(KEY_PROP)?.let {
+        runCatching { codec.decodeFromString<ProportionerInput>(it) }.getOrNull()
+    } ?: ProportionerInput()
+    val bid = handle.get<String>(KEY_BID)?.let {
+        runCatching { codec.decodeFromString<AreaBidInput>(it) }.getOrNull()
+    } ?: AreaBidInput()
+    val report = handle.get<String>(KEY_REPORT)?.let {
+        runCatching { codec.decodeFromString<StainSafetyReport>(it) }.getOrNull()
+    }
+    return DraftState(
+        activeTab = tab,
+        proportionerInput = prop,
+        bidInput = bid,
+        activeReport = report,
+    )
+}
+
+private suspend fun syncWidgetFromPreset(
+    context: Context,
+    settingsStore: SettingsDataStore,
+    preset: RigPresetEntity,
+) {
+    val dialSummary = "Dial ${QuoteFormatter.formatNum(preset.shDialPosition)} / " +
+        "${QuoteFormatter.formatNum(preset.waterDialPosition)} · " +
+        "${QuoteFormatter.formatNum(preset.surfactantOzPerGal)} oz/gal"
+    val ratioLabel = DownstreamRatio.entries
+        .firstOrNull { it.name == preset.downstreamRatioName }?.label ?: "10:1"
+    val mixRatio = "$ratioLabel · ${QuoteFormatter.formatNum(preset.sourceShPercent)}% src"
+    settingsStore.updateWidgetSummary(
+        rigTitle = preset.name,
+        targetSh = "${QuoteFormatter.formatNum(preset.targetShPercent)}% SH",
+        dialSummary = dialSummary,
+        mixRatio = mixRatio,
+    )
+    SoftMixRigWidget.refreshAll(context)
 }
 
 class SoftMixViewModel @JvmOverloads constructor(
     application: Application,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
     private val database: SoftMixDatabase = SoftMixDatabase.getInstance(application),
     private val settingsStore: SettingsDataStore = SettingsDataStore(application),
     private val billingManager: SoftMixBillingManager = SoftMixBillingManager(application),
@@ -86,21 +151,20 @@ class SoftMixViewModel @JvmOverloads constructor(
     private val cloudSyncManager: CloudSyncManager = CloudSyncManager(application),
     private val exporter: QuotePdfExporter = QuotePdfExporter(application),
 ) : AndroidViewModel(application) {
+    private val json = Json { ignoreUnknownKeys = true }
 
-    private data class DraftState(
-        val activeTab: SoftMixTab = SoftMixTab.DIAL,
-        val proportionerInput: ProportionerInput = ProportionerInput(),
-        val bidInput: AreaBidInput = AreaBidInput(),
-        val activeReport: StainSafetyReport? = null,
-        val isAnalyzingPhoto: Boolean = false,
-        val showSettingsSheet: Boolean = false,
-        val showPaywallSheet: Boolean = false,
-        val showSavePresetDialog: Boolean = false,
-        val pendingDelete: PendingDeleteTarget? = null,
-        val toastMessage: String? = null,
-    )
+    private val draftFlow = MutableStateFlow(restoreDraft(savedStateHandle, json))
 
-    private val draftFlow = MutableStateFlow(DraftState())
+    private fun updateDraft(transform: (DraftState) -> DraftState) {
+        draftFlow.update { prev ->
+            val next = transform(prev)
+            savedStateHandle[KEY_TAB] = next.activeTab.name
+            savedStateHandle[KEY_PROP] = json.encodeToString(next.proportionerInput)
+            savedStateHandle[KEY_BID] = json.encodeToString(next.bidInput)
+            next.activeReport?.let { savedStateHandle[KEY_REPORT] = json.encodeToString(it) }
+            next
+        }
+    }
 
     private val persistedFlow = combine(
         database.rigPresetDao().observeAll(),
@@ -148,7 +212,16 @@ class SoftMixViewModel @JvmOverloads constructor(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = SoftMixUiState(),
+        initialValue = draftFlow.value.let { d ->
+            SoftMixUiState(
+                activeTab = d.activeTab,
+                proportionerInput = d.proportionerInput,
+                proportionerResult = ProportionerEngine.calculate(d.proportionerInput),
+                bidInput = d.bidInput,
+                bidResult = BidEstimatorEngine.calculate(d.bidInput),
+                activeReport = d.activeReport,
+            )
+        },
     )
 
     init {
@@ -162,7 +235,7 @@ class SoftMixViewModel @JvmOverloads constructor(
     }
 
     fun selectTab(tab: SoftMixTab) {
-        draftFlow.update { it.copy(activeTab = tab, toastMessage = null) }
+        updateDraft { it.copy(activeTab = tab, toastMessage = null) }
     }
 
     fun handleStartDestination(dest: String?) {
@@ -175,7 +248,7 @@ class SoftMixViewModel @JvmOverloads constructor(
     }
 
     fun updateDialInput(transform: (ProportionerInput) -> ProportionerInput) {
-        draftFlow.update { it.copy(proportionerInput = transform(it.proportionerInput)) }
+        updateDraft { it.copy(proportionerInput = transform(it.proportionerInput)) }
     }
 
     fun selectDialSurface(surface: SurfaceType) {
@@ -209,7 +282,7 @@ class SoftMixViewModel @JvmOverloads constructor(
         val current = uiState.value
         val prop = current.proportionerInput
         val outSh = current.proportionerResult.outputShPercent.coerceAtLeast(0.5)
-        draftFlow.update {
+        updateDraft {
             it.copy(
                 activeTab = SoftMixTab.BID,
                 bidInput = it.bidInput.copy(
@@ -224,7 +297,7 @@ class SoftMixViewModel @JvmOverloads constructor(
     }
 
     fun updateBidInput(transform: (AreaBidInput) -> AreaBidInput) {
-        draftFlow.update { it.copy(bidInput = transform(it.bidInput)) }
+        updateDraft { it.copy(bidInput = transform(it.bidInput)) }
     }
 
     fun saveCurrentQuote() {
@@ -286,7 +359,7 @@ class SoftMixViewModel @JvmOverloads constructor(
             database.rigPresetDao().upsert(entity)
             if (pinToWidget) {
                 database.rigPresetDao().pinSingleRig(presetId)
-                syncWidgetFromPreset(entity)
+                syncWidgetFromPreset(getApplication(), settingsStore, entity)
             }
             draftFlow.update {
                 it.copy(showSavePresetDialog = false, toastMessage = "Saved preset: $presetName")
@@ -297,7 +370,7 @@ class SoftMixViewModel @JvmOverloads constructor(
     fun pinPresetToWidget(preset: RigPresetEntity) {
         viewModelScope.launch {
             database.rigPresetDao().pinSingleRig(preset.id)
-            syncWidgetFromPreset(preset)
+            syncWidgetFromPreset(getApplication(), settingsStore, preset)
             draftFlow.update { it.copy(toastMessage = "Pinned to Home Widget: ${preset.name}") }
         }
     }
@@ -309,7 +382,7 @@ class SoftMixViewModel @JvmOverloads constructor(
             ?: DeliveryMethod.PROPORTIONER_VALVE
         val ratio = DownstreamRatio.entries.firstOrNull { it.name == preset.downstreamRatioName }
             ?: DownstreamRatio.RATIO_10_1
-        draftFlow.update {
+        updateDraft {
             it.copy(
                 activeTab = SoftMixTab.DIAL,
                 proportionerInput = it.proportionerInput.copy(
@@ -326,22 +399,6 @@ class SoftMixViewModel @JvmOverloads constructor(
                 ),
             )
         }
-    }
-
-    private suspend fun syncWidgetFromPreset(preset: RigPresetEntity) {
-        val dialSummary = "Dial ${QuoteFormatter.formatNum(preset.shDialPosition)} / " +
-            "${QuoteFormatter.formatNum(preset.waterDialPosition)} · " +
-            "${QuoteFormatter.formatNum(preset.surfactantOzPerGal)} oz/gal"
-        val ratioLabel = DownstreamRatio.entries
-            .firstOrNull { it.name == preset.downstreamRatioName }?.label ?: "10:1"
-        val mixRatio = "$ratioLabel · ${QuoteFormatter.formatNum(preset.sourceShPercent)}% src"
-        settingsStore.updateWidgetSummary(
-            rigTitle = preset.name,
-            targetSh = "${QuoteFormatter.formatNum(preset.targetShPercent)}% SH",
-            dialSummary = dialSummary,
-            mixRatio = mixRatio,
-        )
-        SoftMixRigWidget.refreshAll(getApplication())
     }
 
     fun manageDialogs(
@@ -364,12 +421,20 @@ class SoftMixViewModel @JvmOverloads constructor(
     fun confirmDelete() {
         val target = draftFlow.value.pendingDelete ?: return
         viewModelScope.launch {
-            if (target.isQuote) {
-                database.washQuoteDao().deleteById(target.id)
-            } else {
-                database.rigPresetDao().deleteById(target.id)
+            when {
+                target.isCloudAccount -> {
+                    cloudSyncManager.deleteCloudData()
+                    draftFlow.update { it.copy(pendingDelete = null) }
+                }
+                target.isQuote -> {
+                    database.washQuoteDao().deleteById(target.id)
+                    draftFlow.update { it.copy(pendingDelete = null, toastMessage = "Deleted ${target.label}") }
+                }
+                else -> {
+                    database.rigPresetDao().deleteById(target.id)
+                    draftFlow.update { it.copy(pendingDelete = null, toastMessage = "Deleted ${target.label}") }
+                }
             }
-            draftFlow.update { it.copy(pendingDelete = null, toastMessage = "Deleted ${target.label}") }
         }
     }
 
@@ -391,7 +456,7 @@ class SoftMixViewModel @JvmOverloads constructor(
                 createdAtEpochMs = System.currentTimeMillis(),
             )
             database.aiAdvisoryDao().upsert(entity)
-            draftFlow.update { it.copy(isAnalyzingPhoto = false, activeReport = report) }
+            updateDraft { it.copy(isAnalyzingPhoto = false, activeReport = report) }
         }
     }
 
@@ -402,7 +467,7 @@ class SoftMixViewModel @JvmOverloads constructor(
             sourceShPercent = current.proportionerInput.sourceShPercent,
             waterDialPosition = current.proportionerInput.waterDialPosition,
         )
-        draftFlow.update {
+        updateDraft {
             it.copy(
                 activeTab = SoftMixTab.DIAL,
                 proportionerInput = it.proportionerInput.copy(
@@ -418,7 +483,20 @@ class SoftMixViewModel @JvmOverloads constructor(
         activity: Activity? = null,
         signOut: Boolean = false,
         syncNow: Boolean = false,
+        requestDeleteCloud: Boolean = false,
     ) {
+        if (requestDeleteCloud) {
+            val email = uiState.value.cloudSync.signedInEmail ?: "Cloud Account"
+            manageDialogs(
+                pendingDelete = PendingDeleteTarget(
+                    id = "cloud",
+                    label = email,
+                    isQuote = false,
+                    isCloudAccount = true,
+                ),
+            )
+            return
+        }
         if (signOut) {
             cloudSyncManager.signOut()
             return

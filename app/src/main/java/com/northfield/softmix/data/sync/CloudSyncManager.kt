@@ -122,6 +122,44 @@ class CloudSyncManager(
         }
     }
 
+    suspend fun deleteCloudData(): Result<Unit> = withContext(Dispatchers.IO) {
+        val auth = configuredAuth()
+        val uid = auth?.currentUser?.uid
+        if (auth == null || uid.isNullOrBlank()) {
+            return@withContext Result.failure(IllegalStateException("Not signed in."))
+        }
+        stateFlow.update { it.copy(isSyncing = true) }
+        val result = runCatching {
+            val db = FirebaseFirestore.getInstance(
+                FirebaseApp.getInstance(),
+                BuildConfig.FIRESTORE_DATABASE_ID,
+            )
+            val userDoc = db.collection("users").document(uid)
+            val collections = listOf("equipment_rigs", "wash_jobs")
+            for (col in collections) {
+                val items = userDoc.collection("records").document(col).collection("items").get().await()
+                items.documents.forEach { it.reference.delete().await() }
+            }
+            val aiDocs = userDoc.collection("ai_history").get().await()
+            aiDocs.documents.forEach { it.reference.delete().await() }
+            userDoc.collection("preferences").document("profile").delete().await()
+            auth.currentUser?.delete()?.await()
+            Unit
+        }
+        stateFlow.update {
+            it.copy(
+                isSyncing = false,
+                signedInEmail = if (result.isSuccess) null else it.signedInEmail,
+                signedInUid = if (result.isSuccess) null else it.signedInUid,
+                lastSyncMessage = result.fold(
+                    onSuccess = { "Cloud data & account deleted" },
+                    onFailure = { err -> err.message ?: "Cloud deletion failed" },
+                ),
+            )
+        }
+        result
+    }
+
     suspend fun syncRecords(
         presets: List<RigPresetEntity>,
         quotes: List<WashQuoteEntity>,

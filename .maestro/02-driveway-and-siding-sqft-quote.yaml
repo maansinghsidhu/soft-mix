@@ -1,0 +1,36 @@
+appId: com.northfield.softmix
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "nav_bid"
+- assertVisible:
+    id: "input_client_label"
+- tapOn:
+    id: "input_client_label"
+- inputText: "Oakridge Driveway"
+- hideKeyboard
+- tapOn:
+    id: "bid_surface_concrete"
+- scrollUntilVisible:
+    element:
+      id: "card_tier_better"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "card_tier_better"
+- scrollUntilVisible:
+    element:
+      id: "btn_save_quote"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_save_quote"
+- scrollUntilVisible:
+    element:
+      text: "Oakridge Driveway"
+    direction: DOWN
+    timeout: 10000
+- assertVisible:
+    text: "Oakridge Driveway"
+- takeScreenshot: "02-driveway-siding-quote"

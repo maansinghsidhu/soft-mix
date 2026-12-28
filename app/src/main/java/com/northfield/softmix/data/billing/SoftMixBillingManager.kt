@@ -29,11 +29,15 @@ data class BillingUiState(
     val isConnected: Boolean = false,
     val hasActiveSub: Boolean = false,
     val hasLifetimeUnlock: Boolean = false,
-    val hasPendingPurchase: Boolean = false,
+    val hasPendingSub: Boolean = false,
+    val hasPendingInApp: Boolean = false,
     val debugPreviewEnabled: Boolean = false,
     val plans: Map<String, BillingPlanOffer> = defaultPlanMap(),
     val statusMessage: String? = null,
 ) {
+    val hasPendingPurchase: Boolean
+        get() = hasPendingSub || hasPendingInApp
+
     val isProActive: Boolean
         get() = hasActiveSub || hasLifetimeUnlock || (BuildConfig.DEBUG && debugPreviewEnabled)
 
@@ -53,7 +57,6 @@ data class BillingUiState(
 class SoftMixBillingManager(
     context: Context,
 ) : PurchasesUpdatedListener {
-
     private val appContext = context.applicationContext
     private val stateFlow = MutableStateFlow(BillingUiState())
     val billingState: StateFlow<BillingUiState> = stateFlow.asStateFlow()
@@ -97,7 +100,7 @@ class SoftMixBillingManager(
     fun onResumeRefresh() {
         if (!BuildConfig.BILLING_ENABLED) return
         if (billingClient.isReady) {
-            queryActivePurchases()
+            queryActivePurchases(announceRestore = false)
         } else {
             startConnection()
         }
@@ -110,10 +113,11 @@ class SoftMixBillingManager(
 
     fun restorePurchases() {
         if (!billingClient.isReady) {
+            stateFlow.update { it.copy(statusMessage = "Connecting to Google Play Billing...") }
             startConnection()
             return
         }
-        queryActivePurchases()
+        queryActivePurchases(announceRestore = true)
     }
 
     fun launchPurchase(activity: Activity, productId: String): Boolean {
@@ -153,6 +157,7 @@ class SoftMixBillingManager(
             BillingClient.BillingResponseCode.OK -> {
                 if (purchases != null) {
                     processPurchaseList(purchases, isSubQuery = null)
+                    queryActivePurchases(announceRestore = false)
                 }
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> {
@@ -167,7 +172,7 @@ class SoftMixBillingManager(
     private fun queryCatalogAndEntitlements() {
         querySubsCatalog()
         queryInAppCatalog()
-        queryActivePurchases()
+        queryActivePurchases(announceRestore = false)
     }
 
     private fun querySubsCatalog() {
@@ -234,7 +239,7 @@ class SoftMixBillingManager(
         }
     }
 
-    private fun queryActivePurchases() {
+    private fun queryActivePurchases(announceRestore: Boolean) {
         billingClient.queryPurchasesAsync(
             QueryPurchasesParams.newBuilder()
                 .setProductType(BillingClient.ProductType.SUBS)
@@ -242,6 +247,18 @@ class SoftMixBillingManager(
         ) { result, purchases ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 processPurchaseList(purchases, isSubQuery = true)
+                if (announceRestore) {
+                    val active = stateFlow.value.isProActive
+                    stateFlow.update {
+                        it.copy(
+                            statusMessage = if (active) {
+                                "Pro entitlement restored."
+                            } else {
+                                "No active Play purchases found."
+                            },
+                        )
+                    }
+                }
             }
         }
 
@@ -257,30 +274,39 @@ class SoftMixBillingManager(
     }
 
     private fun processPurchaseList(purchases: List<Purchase>, isSubQuery: Boolean?) {
-        var subActive = if (isSubQuery == false) stateFlow.value.hasActiveSub else false
-        var lifetimeActive = if (isSubQuery == true) stateFlow.value.hasLifetimeUnlock else false
-        var pending = false
+        var subActive = if (isSubQuery == true) false else stateFlow.value.hasActiveSub
+        var lifetimeActive = if (isSubQuery == false) false else stateFlow.value.hasLifetimeUnlock
+        var pendingSub = if (isSubQuery == true) false else stateFlow.value.hasPendingSub
+        var pendingInApp = if (isSubQuery == false) false else stateFlow.value.hasPendingInApp
 
         for (purchase in purchases) {
+            val isLifetime = BillingUiState.PRODUCT_PRO_LIFETIME in purchase.products
+            val isSub = BillingUiState.PRODUCT_PRO_MONTHLY in purchase.products ||
+                BillingUiState.PRODUCT_PRO_YEARLY in purchase.products
+
             when (purchase.purchaseState) {
                 Purchase.PurchaseState.PURCHASED -> {
                     if (!purchase.isAcknowledged) {
                         val ackParams = AcknowledgePurchaseParams.newBuilder()
                             .setPurchaseToken(purchase.purchaseToken)
                             .build()
-                        billingClient.acknowledgePurchase(ackParams) { }
+                        billingClient.acknowledgePurchase(ackParams) { ackResult ->
+                            if (ackResult.responseCode != BillingClient.BillingResponseCode.OK) {
+                                stateFlow.update {
+                                    it.copy(
+                                        statusMessage = "Purchase acknowledgment pending retry: " +
+                                            ackResult.debugMessage,
+                                    )
+                                }
+                            }
+                        }
                     }
-                    if (BillingUiState.PRODUCT_PRO_LIFETIME in purchase.products) {
-                        lifetimeActive = true
-                    }
-                    if (BillingUiState.PRODUCT_PRO_MONTHLY in purchase.products ||
-                        BillingUiState.PRODUCT_PRO_YEARLY in purchase.products
-                    ) {
-                        subActive = true
-                    }
+                    if (isLifetime) lifetimeActive = true
+                    if (isSub) subActive = true
                 }
                 Purchase.PurchaseState.PENDING -> {
-                    pending = true
+                    if (isLifetime) pendingInApp = true
+                    if (isSub) pendingSub = true
                 }
             }
         }
@@ -289,7 +315,8 @@ class SoftMixBillingManager(
             it.copy(
                 hasActiveSub = subActive,
                 hasLifetimeUnlock = lifetimeActive,
-                hasPendingPurchase = pending,
+                hasPendingSub = pendingSub,
+                hasPendingInApp = pendingInApp,
             )
         }
     }

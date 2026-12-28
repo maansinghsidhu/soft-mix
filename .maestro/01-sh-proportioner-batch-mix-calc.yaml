@@ -1,0 +1,40 @@
+appId: com.northfield.softmix
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "dial_canvas"
+- assertVisible:
+    id: "dial_output_sh_pct"
+- tapOn:
+    id: "chip_surface_shingle_roof"
+- assertVisible:
+    id: "banner_safety_status"
+- tapOn:
+    id: "mode_batch_tank"
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 28%"
+- tapOn:
+    id: "btn_target_sh_plus"
+- tapOn:
+    id: "btn_tank_plus"
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 28%"
+- assertVisible:
+    id: "txt_sh_gallons"
+- swipe:
+    start: "8%, 28%"
+    end: "8%, 82%"
+- swipe:
+    start: "8%, 28%"
+    end: "8%, 82%"
+- tapOn:
+    id: "mode_downstream_injector"
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 45%"
+- tapOn:
+    id: "chip_ratio_15"
+- takeScreenshot: "01-sh-proportioner-dial"
