@@ -1,7 +1,7 @@
 appId: com.northfield.softmix
 ---
 - launchApp:
-    clearState: false
+    clearState: true
 - tapOn:
     id: "nav_bid"
 - assertVisible:

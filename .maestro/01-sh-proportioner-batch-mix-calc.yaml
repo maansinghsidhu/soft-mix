@@ -12,27 +12,24 @@ appId: com.northfield.softmix
     id: "banner_safety_status"
 - tapOn:
     id: "mode_batch_tank"
-- scrollUntilVisible:
-    element:
-      id: "btn_target_sh_plus"
-    direction: DOWN
-    timeout: 10000
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 28%"
 - tapOn:
     id: "btn_target_sh_plus"
 - tapOn:
     id: "btn_tank_plus"
-- scrollUntilVisible:
-    element:
-      id: "txt_sh_gallons"
-    direction: DOWN
-    timeout: 10000
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 28%"
 - assertVisible:
     id: "txt_sh_gallons"
-- scrollUntilVisible:
-    element:
-      id: "mode_downstream"
-    direction: UP
-    timeout: 10000
+- swipe:
+    start: "50%, 28%"
+    end: "50%, 82%"
+- swipe:
+    start: "50%, 28%"
+    end: "50%, 82%"
 - tapOn:
     id: "mode_downstream"
 - tapOn:

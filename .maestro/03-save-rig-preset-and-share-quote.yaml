@@ -1,14 +1,17 @@
 appId: com.northfield.softmix
 ---
 - launchApp:
-    clearState: false
-- tapOn:
-    id: "nav_dial"
-- scrollUntilVisible:
-    element:
-      id: "btn_save_rig_preset"
-    direction: DOWN
-    timeout: 15000
+    clearState: true
+- assertVisible:
+    id: "dial_canvas"
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 25%"
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 25%"
+- assertVisible:
+    id: "btn_save_rig_preset"
 - tapOn:
     id: "btn_save_rig_preset"
 - assertVisible:
@@ -35,11 +38,9 @@ appId: com.northfield.softmix
     id: "btn_sample_analysis"
 - assertVisible:
     id: "card_ai_report"
-- scrollUntilVisible:
-    element:
-      id: "btn_apply_ai_sh"
-    direction: DOWN
-    timeout: 10000
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 35%"
 - tapOn:
     id: "btn_apply_ai_sh"
 - assertVisible:
